@@ -1,2 +1,2 @@
 version=3
-https://github.com/libyal/libqcow/releases /.*/libqcow-alpha-(.*)\.tar\.gz
+https://github.com/libyal/libqcow/releases /.*/libqcow-.*-(.*)\.tar\.gz
