@@ -1,6 +1,7 @@
 Source: libqcow
 Priority: optional
-Maintainer: Hilko Bengen <bengen@debian.org>
+Maintainer: Debian Forensics <forensics-devel@lists.alioth.debian.org>
+Uploaders: Hilko Bengen <bengen@debian.org>
 Build-Depends: debhelper (>= 9), dh-autoreconf,
  pkg-config, python-dev, libbfio-dev,
 Standards-Version: 3.9.6
