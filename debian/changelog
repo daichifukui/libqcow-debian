@@ -1,3 +1,10 @@
+libqcow (20151219-1) unstable; urgency=medium
+
+  * New upstream release
+  * Use substvars instead of depending on multiarch-support
+
+ -- Hilko Bengen <bengen@debian.org>  Wed, 30 Dec 2015 13:26:25 +0100
+
 libqcow (20150105-2) unstable; urgency=medium
 
   * Fixed watch file
