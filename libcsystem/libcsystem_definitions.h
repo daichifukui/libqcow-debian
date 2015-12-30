@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCSYSTEM_VERSION				20150104
+#define LIBCSYSTEM_VERSION				20150629
 
 /* The libcstring version string
  */
-#define LIBCSYSTEM_VERSION_STRING			"20150104"
+#define LIBCSYSTEM_VERSION_STRING			"20150629"
 
 /* The file access flags
  * bit 1	set to 1 for read access

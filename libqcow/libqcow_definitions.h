@@ -37,11 +37,11 @@
  * for local use of libqcow
  */
 #else
-#define LIBQCOW_VERSION						20150105
+#define LIBQCOW_VERSION						20151219
 
 /* The version string
  */
-#define LIBQCOW_VERSION_STRING					"20150105"
+#define LIBQCOW_VERSION_STRING					"20151219"
 
 /* The access flags definitions
  * bit 1        set to 1 for read access

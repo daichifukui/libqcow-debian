@@ -121,6 +121,7 @@ int libfdata_btree_node_get_sub_node_data_range_by_key(
             intptr_t *first_key_value,
             intptr_t *second_key_value,
             libcerror_error_t **error ),
+     int *sub_node_index,
      libfdata_btree_range_t **sub_node_data_range,
      libcerror_error_t **error );
 

@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCNOTIFY_VERSION				20150101
+#define LIBCNOTIFY_VERSION				20150613
 
 /* The libcstring version string
  */
-#define LIBCNOTIFY_VERSION_STRING			"20150101"
+#define LIBCNOTIFY_VERSION_STRING			"20150613"
 
 /* The print data flags
  */
