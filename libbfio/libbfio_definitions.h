@@ -33,11 +33,11 @@
  * for local use of libbfio
  */
 #else
-#define LIBBFIO_VERSION					20150102
+#define LIBBFIO_VERSION					20150927
 
 /* The libbfio version string
  */
-#define LIBBFIO_VERSION_STRING				"20150102"
+#define LIBBFIO_VERSION_STRING				"20150927"
 
 /* The library flags definitions
  */

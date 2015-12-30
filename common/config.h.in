@@ -586,6 +586,9 @@
 /* Define to the version of this package. */
 #undef PACKAGE_VERSION
 
+/* The size of `int', as computed by sizeof. */
+#undef SIZEOF_INT
+
 /* The size of `off_t', as computed by sizeof. */
 #undef SIZEOF_OFF_T
 

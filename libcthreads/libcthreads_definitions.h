@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCTHREADS_VERSION			20150104
+#define LIBCTHREADS_VERSION			20150904
 
 /* The libcthreads version string
  */
-#define LIBCTHREADS_VERSION_STRING		"20150104"
+#define LIBCTHREADS_VERSION_STRING		"20150904"
 
 #endif /* !defined( HAVE_LOCAL_LIBCTHREADS ) */
 

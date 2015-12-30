@@ -1,5 +1,5 @@
 Name: libqcow
-Version: 20150105
+Version: 20151219
 Release: 1
 Summary: Library to access the QEMU Copy-On-Write (QCOW) image file format
 Group: System Environment/Libraries
@@ -88,6 +88,6 @@ rm -rf ${RPM_BUILD_ROOT}
 %{_libdir}/python*/site-packages/*.so
 
 %changelog
-* Mon Jan  5 2015 Joachim Metz <joachim.metz@gmail.com> 20150105-1
+* Sat Dec 19 2015 Joachim Metz <joachim.metz@gmail.com> 20151219-1
 - Auto-generated
 

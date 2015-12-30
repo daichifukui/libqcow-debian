@@ -34,11 +34,11 @@
  * for local use of libcaes
  */
 #else
-#define LIBCAES_VERSION				20150104
+#define LIBCAES_VERSION				20151205
 
 /* The libcaes version string
  */
-#define LIBCAES_VERSION_STRING			"20150104"
+#define LIBCAES_VERSION_STRING			"20151205"
 
 /* The crypt modes
  */

@@ -33,11 +33,11 @@
  * for local use of libfdata
  */
 #else
-#define LIBFDATA_VERSION						20150104
+#define LIBFDATA_VERSION						20150825
 
 /* The libfdata version string
  */
-#define LIBFDATA_VERSION_STRING						"20150104"
+#define LIBFDATA_VERSION_STRING						"20150825"
 
 /* The library flag definitions
  */
@@ -120,13 +120,21 @@ enum LIBFDATA_COMPARE_DEFINITIONS
 	 */
         LIBFDATA_COMPARE_LESS,
 
+	/* The first value is less equal than the second value
+	 */
+        LIBFDATA_COMPARE_LESS_EQUAL,
+
 	/* The first and second values are equal
 	 */
         LIBFDATA_COMPARE_EQUAL,
 
 	/* The first value is greater than the second value
 	 */
-        LIBFDATA_COMPARE_GREATER
+        LIBFDATA_COMPARE_GREATER,
+
+	/* The first value is greater equal than the second value
+	 */
+        LIBFDATA_COMPARE_GREATER_EQUAL
 };
 
 /* The range flag definitions
@@ -169,6 +177,19 @@ enum LIBFDATA_READ_FLAGS
         LIBFDATA_READ_FLAG_NO_CACHE					= 0x80
 };
 
+/* The btree search flag definitions
+ */
+enum LIBFDATA_BTREE_SEARCH_FLAGS
+{
+	/* Flag to additionally scan the previous node
+	 */
+        LIBFDATA_BTREE_SEARCH_FLAG_SCAN_PREVIOUS_NODE			= 0x01,
+
+	/* Flag to additionally scan the next node
+	 */
+        LIBFDATA_BTREE_SEARCH_FLAG_SCAN_NEXT_NODE			= 0x02
+};
+
 /* The tree node flag definitions
  */
 enum LIBFDATA_TREE_NODE_FLAGS
@@ -208,7 +229,7 @@ enum LIBFDATA_TREE_NODE_INSERT_FLAGS
 
 	/* Only allow unique sub node values, no duplicates
 	 */
-	LIBFDATA_TREE_NODE_INSERT_FLAG_UNIQUE_SUB_NODE_VALUES		= 0x01,
+	LIBFDATA_TREE_NODE_INSERT_FLAG_UNIQUE_SUB_NODE_VALUES		= 0x01
 };
 
 #endif
@@ -225,6 +246,8 @@ enum LIBFDATA_BTREE_NODE_FLAGS
 	 */
 	LIBFDATA_BTREE_NODE_FLAG_IS_LEAF				= 0x04
 };
+
+#define LIBFDATA_BTREE_NODE_LEVEL_UNLIMITED				-1
 
 /* The list flag definitions
  */

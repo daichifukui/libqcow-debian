@@ -35,11 +35,11 @@
 #else
 #include <byte_stream.h>
 
-#define LIBUNA_VERSION						20150101
+#define LIBUNA_VERSION						20150927
 
 /* The libuna version string
  */
-#define LIBUNA_VERSION_STRING					"20150101"
+#define LIBUNA_VERSION_STRING					"20150927"
 
 /* The endian definitions
  */

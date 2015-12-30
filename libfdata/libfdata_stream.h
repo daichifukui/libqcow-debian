@@ -56,6 +56,10 @@ struct libfdata_internal_stream
 	 */
 	size64_t size;
 
+	/* The mapped (stream) size
+	 */
+	size64_t mapped_size;
+
 	/* The segments array
 	 */
 	libcdata_array_t *segments_array;
@@ -258,10 +262,24 @@ int libfdata_stream_append_segment(
      uint32_t segment_flags,
      libcerror_error_t **error );
 
+LIBFDATA_EXTERN \
+int libfdata_stream_set_mapped_size(
+     libfdata_stream_t *stream,
+     size64_t mapped_size,
+     libcerror_error_t **error );
+
 /* Mapped range functions
  */
 int libfdata_stream_calculate_mapped_ranges(
      libfdata_internal_stream_t *internal_stream,
+     libcerror_error_t **error );
+
+LIBFDATA_EXTERN \
+int libfdata_stream_get_segment_mapped_range(
+     libfdata_stream_t *stream,
+     int segment_index,
+     off64_t *mapped_range_offset,
+     size64_t *mapped_range_size,
      libcerror_error_t **error );
 
 LIBFDATA_EXTERN \
