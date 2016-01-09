@@ -115,7 +115,7 @@ am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 DIST_COMMON = $(srcdir)/Makefile.am $(am__DIST_COMMON)
 mkinstalldirs = $(install_sh) -d
 CONFIG_HEADER = $(top_builddir)/common/config.h
-CONFIG_CLEAN_FILES = setup.py
+CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
@@ -229,8 +229,7 @@ am__define_uniq_tagged_files = \
   done | $(am__uniquify_input)`
 ETAGS = etags
 CTAGS = ctags
-am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/setup.py.in \
-	$(top_srcdir)/depcomp
+am__DIST_COMMON = $(srcdir)/Makefile.in $(top_srcdir)/depcomp
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 ACLOCAL = @ACLOCAL@
 AMTAR = @AMTAR@
@@ -394,6 +393,26 @@ PTHREAD_CPPFLAGS = @PTHREAD_CPPFLAGS@
 PTHREAD_LIBADD = @PTHREAD_LIBADD@
 PWD = @PWD@
 PYTHON = @PYTHON@
+PYTHON2 = @PYTHON2@
+PYTHON2_CONFIG = @PYTHON2_CONFIG@
+PYTHON2_CPPFLAGS = @PYTHON2_CPPFLAGS@
+PYTHON2_EXEC_PREFIX = @PYTHON2_EXEC_PREFIX@
+PYTHON2_LDFLAGS = @PYTHON2_LDFLAGS@
+PYTHON2_LIBRARY_DIR = @PYTHON2_LIBRARY_DIR@
+PYTHON2_PACKAGE_DIR = @PYTHON2_PACKAGE_DIR@
+PYTHON2_PLATFORM = @PYTHON2_PLATFORM@
+PYTHON2_PREFIX = @PYTHON2_PREFIX@
+PYTHON2_VERSION = @PYTHON2_VERSION@
+PYTHON3 = @PYTHON3@
+PYTHON3_CONFIG = @PYTHON3_CONFIG@
+PYTHON3_CPPFLAGS = @PYTHON3_CPPFLAGS@
+PYTHON3_EXEC_PREFIX = @PYTHON3_EXEC_PREFIX@
+PYTHON3_LDFLAGS = @PYTHON3_LDFLAGS@
+PYTHON3_LIBRARY_DIR = @PYTHON3_LIBRARY_DIR@
+PYTHON3_PACKAGE_DIR = @PYTHON3_PACKAGE_DIR@
+PYTHON3_PLATFORM = @PYTHON3_PLATFORM@
+PYTHON3_PREFIX = @PYTHON3_PREFIX@
+PYTHON3_VERSION = @PYTHON3_VERSION@
 PYTHON_CONFIG = @PYTHON_CONFIG@
 PYTHON_CPPFLAGS = @PYTHON_CPPFLAGS@
 PYTHON_EXEC_PREFIX = @PYTHON_EXEC_PREFIX@
@@ -555,7 +574,11 @@ prefix = @prefix@
 program_transform_name = @program_transform_name@
 psdir = @psdir@
 pyexecdir = @pyexecdir@
+pyexecdir2 = @pyexecdir2@
+pyexecdir3 = @pyexecdir3@
 pythondir = @pythondir@
+pythondir2 = @pythondir2@
+pythondir3 = @pythondir3@
 sbindir = @sbindir@
 sharedstatedir = @sharedstatedir@
 srcdir = @srcdir@
@@ -609,10 +632,6 @@ zlib_LIBS = @zlib_LIBS@
 
 @HAVE_PYTHON_TRUE@pyqcow_la_CPPFLAGS = $(PYTHON_CPPFLAGS)
 @HAVE_PYTHON_TRUE@pyqcow_la_LDFLAGS = -module -avoid-version $(PYTHON_LDFLAGS)
-EXTRA_DIST = \
-	setup.py \
-	setup.py.in
-
 MAINTAINERCLEANFILES = \
 	Makefile.in
 
@@ -649,8 +668,6 @@ $(top_srcdir)/configure:  $(am__configure_deps)
 $(ACLOCAL_M4):  $(am__aclocal_m4_deps)
 	cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) am--refresh
 $(am__aclocal_m4_deps):
-setup.py: $(top_builddir)/config.status $(srcdir)/setup.py.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
 
 install-pyexecLTLIBRARIES: $(pyexec_LTLIBRARIES)
 	@$(NORMAL_INSTALL)
@@ -981,7 +998,6 @@ uninstall-am: uninstall-pyexecLTLIBRARIES
 
 
 distclean: clean
-	/bin/rm -f setup.py
 	/bin/rm -f Makefile
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.

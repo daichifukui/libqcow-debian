@@ -2,7 +2,7 @@ AC_PREREQ( 2.59 )
 
 AC_INIT(
  [libqcow],
- [20151219],
+ [20160108],
  [joachim.metz@gmail.com])
 
 AC_CONFIG_SRCDIR(
@@ -125,7 +125,10 @@ dnl Check if libqcow should be build with debug output
 AX_COMMON_CHECK_ENABLE_DEBUG_OUTPUT
 
 dnl Check if libqcow python bindings (pyqcow) should be build
+AX_PYTHON_CHECK_PYPREFIX
 AX_PYTHON_CHECK_ENABLE
+AX_PYTHON2_CHECK_ENABLE
+AX_PYTHON3_CHECK_ENABLE
 
 dnl Headers included in various places
 AC_CHECK_HEADERS([stdarg.h varargs.h])
@@ -215,6 +218,8 @@ AC_CONFIG_FILES([libqcow/Makefile])
 AC_CONFIG_FILES([libcsystem/Makefile])
 AC_CONFIG_FILES([qcowtools/Makefile])
 AC_CONFIG_FILES([pyqcow/Makefile])
+AC_CONFIG_FILES([pyqcow2/Makefile])
+AC_CONFIG_FILES([pyqcow3/Makefile])
 AC_CONFIG_FILES([po/Makefile.in])
 AC_CONFIG_FILES([po/Makevars])
 AC_CONFIG_FILES([manuals/Makefile])
@@ -231,7 +236,6 @@ AC_CONFIG_FILES([common/types.h])
 AC_CONFIG_FILES([dpkg/changelog])
 AC_CONFIG_FILES([dpkg/copyright])
 AC_CONFIG_FILES([libqcow/libqcow.rc])
-AC_CONFIG_FILES([pyqcow/setup.py])
 AC_CONFIG_FILES([libqcow.pc])
 AC_CONFIG_FILES([libqcow.spec])
 dnl Have configure write its configuration
@@ -266,6 +270,8 @@ Features:
    Wide character type support:               $ac_cv_enable_wide_character_type
    qcowtools are build as static executables: $ac_cv_enable_static_executables
    Python (pyqcow) support:                   $ac_cv_enable_python
+   Python version 2 (pyqcow) support:         $ac_cv_enable_python2
+   Python version 3 (pyqcow) support:         $ac_cv_enable_python3
    Verbose output:                            $ac_cv_enable_verbose_output
    Debug output:                              $ac_cv_enable_debug_output
 ]);

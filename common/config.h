@@ -367,6 +367,12 @@
 /* Define to 1 if you have Python */
 /* #undef HAVE_PYTHON */
 
+/* Define to 1 if you have Python 2 */
+/* #undef HAVE_PYTHON2 */
+
+/* Define to 1 if you have Python 3 */
+/* #undef HAVE_PYTHON3 */
+
 /* Define to 1 if you have the <Python.h> header file. */
 /* #undef HAVE_PYTHON_H */
 
@@ -576,7 +582,7 @@
 #define PACKAGE_NAME "libqcow"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "libqcow 20151219"
+#define PACKAGE_STRING "libqcow 20160108"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "libqcow"
@@ -585,7 +591,7 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "20151219"
+#define PACKAGE_VERSION "20160108"
 
 /* The size of `int', as computed by sizeof. */
 #define SIZEOF_INT 4
@@ -612,7 +618,7 @@
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "20151219"
+#define VERSION "20160108"
 
 /* Enable large inode numbers on Mac OS X 10.5.  */
 #ifndef _DARWIN_USE_64_BIT_INODE

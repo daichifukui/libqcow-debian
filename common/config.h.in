@@ -366,6 +366,12 @@
 /* Define to 1 if you have Python */
 #undef HAVE_PYTHON
 
+/* Define to 1 if you have Python 2 */
+#undef HAVE_PYTHON2
+
+/* Define to 1 if you have Python 3 */
+#undef HAVE_PYTHON3
+
 /* Define to 1 if you have the <Python.h> header file. */
 #undef HAVE_PYTHON_H
 
