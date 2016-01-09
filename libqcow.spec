@@ -1,5 +1,5 @@
 Name: libqcow
-Version: 20151219
+Version: 20160108
 Release: 1
 Summary: Library to access the QEMU Copy-On-Write (QCOW) image file format
 Group: System Environment/Libraries
@@ -32,27 +32,36 @@ BuildRequires: fuse-devel
 Several tools for reading QEMU Copy-On-Write (QCOW) image files
 
 %package python
-Summary: Python bindings for libqcow
+Summary: Python 2 bindings for libqcow
 Group: System Environment/Libraries
 Requires: libqcow = %{version}-%{release} python
 BuildRequires: python-devel
 
 %description python
-Python bindings for libqcow
+Python 2 bindings for libqcow
+
+%package python3
+Summary: Python 3 bindings for libqcow
+Group: System Environment/Libraries
+Requires: libqcow = %{version}-%{release} python3
+BuildRequires: python3-devel
+
+%description python3
+Python 3 bindings for libqcow
 
 %prep
 %setup -q
 
 %build
-%configure --prefix=/usr --libdir=%{_libdir} --mandir=%{_mandir} --enable-python
+%configure --prefix=/usr --libdir=%{_libdir} --mandir=%{_mandir} --enable-python2 --enable-python3
 make %{?_smp_mflags}
 
 %install
-rm -rf ${RPM_BUILD_ROOT}
-make DESTDIR=${RPM_BUILD_ROOT} install
+rm -rf %{buildroot}
+%make_instal
 
 %clean
-rm -rf ${RPM_BUILD_ROOT}
+rm -rf %{buildroot}
 
 %post -p /sbin/ldconfig
 
@@ -83,11 +92,18 @@ rm -rf ${RPM_BUILD_ROOT}
 %files python
 %defattr(644,root,root,755)
 %doc AUTHORS COPYING NEWS README
-%{_libdir}/python*/site-packages/*.a
-%{_libdir}/python*/site-packages/*.la
-%{_libdir}/python*/site-packages/*.so
+%{_libdir}/python2*/site-packages/*.a
+%{_libdir}/python2*/site-packages/*.la
+%{_libdir}/python2*/site-packages/*.so
+
+%files python3
+%defattr(644,root,root,755)
+%doc AUTHORS COPYING NEWS README
+%{_libdir}/python3*/site-packages/*.a
+%{_libdir}/python3*/site-packages/*.la
+%{_libdir}/python3*/site-packages/*.so
 
 %changelog
-* Sat Dec 19 2015 Joachim Metz <joachim.metz@gmail.com> 20151219-1
+* Fri Jan  8 2016 Joachim Metz <joachim.metz@gmail.com> 20160108-1
 - Auto-generated
 

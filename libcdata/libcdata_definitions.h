@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2006-2015, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2016, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCDATA_VERSION				20150104
+#define LIBCDATA_VERSION				20160101
 
 /* The libcstring version string
  */
-#define LIBCDATA_VERSION_STRING				"20150104"
+#define LIBCDATA_VERSION_STRING				"20160101"
 
 /* The comparison function definitions
  */

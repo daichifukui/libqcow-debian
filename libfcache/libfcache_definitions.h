@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2010-2015, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -33,11 +33,11 @@
  * for local use of libfcache
  */
 #else
-#define LIBFCACHE_VERSION					20150104
+#define LIBFCACHE_VERSION					20160106
 
 /* The libfcache version string
  */
-#define LIBFCACHE_VERSION_STRING				"20150104"
+#define LIBFCACHE_VERSION_STRING				"20160106"
 
 /* The cache value flags definitions
  */

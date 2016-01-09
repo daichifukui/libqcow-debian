@@ -1,6 +1,6 @@
 This work was packaged for Debian by:
 
-    Joachim Metz <joachim.metz@gmail.com> on Sat, 19 Dec 2015 12:21:15 +0100
+    Joachim Metz <joachim.metz@gmail.com> on Fri, 08 Jan 2016 07:36:26 +0100
 
 It was downloaded from https://github.com/libyal/libqcow/
 
@@ -10,7 +10,7 @@ Upstream Author(s):
 
 Copyright:
 
-    Copyright (C) 2010-2015, Joachim Metz <joachim.metz@gmail.com>
+    Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
 
 License:
 
@@ -33,7 +33,7 @@ Public License can be found in `/usr/share/common-licenses/LGPL-3'.
 
 The Debian packaging is:
 
-    Copyright (C) 2010-2015, Joachim Metz <joachim.metz@gmail.com>
+    Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
 
 and is licensed under the GNU Lesser General Public License,
 see `/usr/share/common-licenses/LGPL-3'.

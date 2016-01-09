@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2012-2015, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2012-2016, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCTHREADS_VERSION			20150904
+#define LIBCTHREADS_VERSION			20160105
 
 /* The libcthreads version string
  */
-#define LIBCTHREADS_VERSION_STRING		"20150904"
+#define LIBCTHREADS_VERSION_STRING		"20160105"
 
 #endif /* !defined( HAVE_LOCAL_LIBCTHREADS ) */
 
