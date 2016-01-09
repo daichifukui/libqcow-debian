@@ -1,3 +1,9 @@
+libqcow (20160108-1) unstable; urgency=medium
+
+  * New upstream release
+
+ -- Hilko Bengen <bengen@debian.org>  Sat, 09 Jan 2016 02:16:56 +0100
+
 libqcow (20151219-1) unstable; urgency=medium
 
   * New upstream release
