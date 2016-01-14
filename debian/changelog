@@ -1,3 +1,9 @@
+libqcow (20160108-2) unstable; urgency=medium
+
+  * Add fuse, zlib support
+
+ -- Hilko Bengen <bengen@debian.org>  Thu, 14 Jan 2016 18:21:46 +0100
+
 libqcow (20160108-1) unstable; urgency=medium
 
   * New upstream release
