@@ -22,6 +22,13 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_cluster_table_initialize@Base 20150105
  libqcow_cluster_table_read@Base 20150105
  libqcow_decompress_data@Base 20150105
+ libqcow_deflate_bit_stream_get_huffman_encoded_value@Base 20160123
+ libqcow_deflate_bit_stream_get_value@Base 20160123
+ libqcow_deflate_decode_huffman@Base 20160123
+ libqcow_deflate_decompress@Base 20160123
+ libqcow_deflate_huffman_table_construct@Base 20160123
+ libqcow_deflate_initialize_dynamic_huffman_tables@Base 20160123
+ libqcow_deflate_initialize_fixed_huffman_tables@Base 20160123
  libqcow_encryption_crypt@Base 20150105
  libqcow_encryption_free@Base 20150105
  libqcow_encryption_initialize@Base 20150105
