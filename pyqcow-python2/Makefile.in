@@ -88,7 +88,7 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-subdir = pyqcow3
+subdir = pyqcow-python2
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/common.m4 \
 	$(top_srcdir)/m4/gettext.m4 $(top_srcdir)/m4/iconv.m4 \
@@ -145,14 +145,14 @@ am__uninstall_files_from_dir = { \
          $(am__cd) "$$dir" && rm -f $$files; }; \
   }
 LTLIBRARIES = $(pyexec_LTLIBRARIES)
-@HAVE_PYTHON3_TRUE@pyqcow_la_DEPENDENCIES = ../libqcow/libqcow.la
-@HAVE_PYTHON3_TRUE@am__objects_1 = pyqcow_la-pyqcow.lo \
-@HAVE_PYTHON3_TRUE@	pyqcow_la-pyqcow_encryption_types.lo \
-@HAVE_PYTHON3_TRUE@	pyqcow_la-pyqcow_error.lo \
-@HAVE_PYTHON3_TRUE@	pyqcow_la-pyqcow_file.lo \
-@HAVE_PYTHON3_TRUE@	pyqcow_la-pyqcow_file_object_io_handle.lo \
-@HAVE_PYTHON3_TRUE@	pyqcow_la-pyqcow_integer.lo
-@HAVE_PYTHON3_TRUE@nodist_pyqcow_la_OBJECTS = $(am__objects_1)
+@HAVE_PYTHON2_TRUE@pyqcow_la_DEPENDENCIES = ../libqcow/libqcow.la
+@HAVE_PYTHON2_TRUE@am__objects_1 = pyqcow_la-pyqcow.lo \
+@HAVE_PYTHON2_TRUE@	pyqcow_la-pyqcow_encryption_types.lo \
+@HAVE_PYTHON2_TRUE@	pyqcow_la-pyqcow_error.lo \
+@HAVE_PYTHON2_TRUE@	pyqcow_la-pyqcow_file.lo \
+@HAVE_PYTHON2_TRUE@	pyqcow_la-pyqcow_file_object_io_handle.lo \
+@HAVE_PYTHON2_TRUE@	pyqcow_la-pyqcow_integer.lo
+@HAVE_PYTHON2_TRUE@nodist_pyqcow_la_OBJECTS = $(am__objects_1)
 pyqcow_la_OBJECTS = $(nodist_pyqcow_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -495,7 +495,7 @@ ax_pthread_pc_libs_private = @ax_pthread_pc_libs_private@
 ax_zlib_pc_libs_private = @ax_zlib_pc_libs_private@
 ax_zlib_spec_build_requires = @ax_zlib_spec_build_requires@
 ax_zlib_spec_requires = @ax_zlib_spec_requires@
-ax_zlib_static_spec_requires = @ax_zlib_static_spec_requires@
+ax_zlib_static_spec_build_requires = @ax_zlib_static_spec_build_requires@
 bindir = @bindir@
 build = @build@
 build_alias = @build_alias@
@@ -565,7 +565,7 @@ pdfdir = @pdfdir@
 prefix = @prefix@
 program_transform_name = @program_transform_name@
 psdir = @psdir@
-pyexecdir = $(pyexecdir3)
+pyexecdir = $(pyexecdir2)
 pyexecdir2 = @pyexecdir2@
 pyexecdir3 = @pyexecdir3@
 pythondir = @pythondir@
@@ -585,52 +585,52 @@ zlib_LIBS = @zlib_LIBS@
 # Note that we cannot use: AUTOMAKE_OPTIONS = subdir-objects
 # subdir-objects will compile the source files to a single version of Python.
 # Since subdir-objects is being deprecated we copy the source files instead.
-am__installdirs = "$(DESTDIR)$(pyexecdir3)"
-@HAVE_PYTHON3_TRUE@AM_CFLAGS = \
-@HAVE_PYTHON3_TRUE@	-I$(top_srcdir)/include \
-@HAVE_PYTHON3_TRUE@	-I$(top_srcdir)/common \
-@HAVE_PYTHON3_TRUE@	@LIBCSTRING_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBCERROR_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBCDATA_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBCLOCALE_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBCSPLIT_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBUNA_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBCFILE_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBCPATH_CPPFLAGS@ \
-@HAVE_PYTHON3_TRUE@	@LIBBFIO_CPPFLAGS@
+am__installdirs = "$(DESTDIR)$(pyexecdir2)"
+@HAVE_PYTHON2_TRUE@AM_CFLAGS = \
+@HAVE_PYTHON2_TRUE@	-I$(top_srcdir)/include \
+@HAVE_PYTHON2_TRUE@	-I$(top_srcdir)/common \
+@HAVE_PYTHON2_TRUE@	@LIBCSTRING_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBCERROR_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBCDATA_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBCLOCALE_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBCSPLIT_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBUNA_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBCFILE_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBCPATH_CPPFLAGS@ \
+@HAVE_PYTHON2_TRUE@	@LIBBFIO_CPPFLAGS@
 
-@HAVE_PYTHON3_TRUE@am_pyqcow_la_rpath = -rpath $(pyexecdir3)
-@HAVE_PYTHON3_TRUE@BUILT_SOURCES = \
-@HAVE_PYTHON3_TRUE@	pyqcow.c pyqcow.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_encryption_types.c pyqcow_encryption_types.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_error.c pyqcow_error.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_file.c pyqcow_file.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_file_object_io_handle.c pyqcow_file_object_io_handle.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_integer.c pyqcow_integer.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_libbfio.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_libcerror.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_libclocale.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_libcstring.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_libqcow.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_python.h \
-@HAVE_PYTHON3_TRUE@	pyqcow_unused.h
+@HAVE_PYTHON2_TRUE@am_pyqcow_la_rpath = -rpath $(pyexecdir2)
+@HAVE_PYTHON2_TRUE@BUILT_SOURCES = \
+@HAVE_PYTHON2_TRUE@	pyqcow.c pyqcow.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_encryption_types.c pyqcow_encryption_types.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_error.c pyqcow_error.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_file.c pyqcow_file.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_file_object_io_handle.c pyqcow_file_object_io_handle.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_integer.c pyqcow_integer.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_libbfio.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_libcerror.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_libclocale.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_libcstring.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_libqcow.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_python.h \
+@HAVE_PYTHON2_TRUE@	pyqcow_unused.h
 
-@HAVE_PYTHON3_TRUE@pyexec_LTLIBRARIES = pyqcow.la
-@HAVE_PYTHON3_TRUE@nodist_pyqcow_la_SOURCES = $(BUILT_SOURCES)
-@HAVE_PYTHON3_TRUE@pyqcow_la_LIBADD = \
-@HAVE_PYTHON3_TRUE@	@LIBCSTRING_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	@LIBCERROR_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	../libqcow/libqcow.la \
-@HAVE_PYTHON3_TRUE@	@LIBCDATA_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	@LIBCLOCALE_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	@LIBCSPLIT_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	@LIBUNA_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	@LIBCFILE_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	@LIBCPATH_LIBADD@ \
-@HAVE_PYTHON3_TRUE@	@LIBBFIO_LIBADD@
+@HAVE_PYTHON2_TRUE@pyexec_LTLIBRARIES = pyqcow.la
+@HAVE_PYTHON2_TRUE@nodist_pyqcow_la_SOURCES = $(BUILT_SOURCES)
+@HAVE_PYTHON2_TRUE@pyqcow_la_LIBADD = \
+@HAVE_PYTHON2_TRUE@	@LIBCSTRING_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	@LIBCERROR_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	../libqcow/libqcow.la \
+@HAVE_PYTHON2_TRUE@	@LIBCDATA_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	@LIBCLOCALE_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	@LIBCSPLIT_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	@LIBUNA_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	@LIBCFILE_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	@LIBCPATH_LIBADD@ \
+@HAVE_PYTHON2_TRUE@	@LIBBFIO_LIBADD@
 
-@HAVE_PYTHON3_TRUE@pyqcow_la_CPPFLAGS = $(PYTHON3_CPPFLAGS)
-@HAVE_PYTHON3_TRUE@pyqcow_la_LDFLAGS = -module -avoid-version $(PYTHON3_LDFLAGS)
+@HAVE_PYTHON2_TRUE@pyqcow_la_CPPFLAGS = $(PYTHON2_CPPFLAGS)
+@HAVE_PYTHON2_TRUE@pyqcow_la_LDFLAGS = -module -avoid-version $(PYTHON2_LDFLAGS)
 MAINTAINERCLEANFILES = \
 	Makefile.in
 
@@ -648,9 +648,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am  $(am__configure_deps)
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu pyqcow3/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu pyqcow-python2/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --gnu pyqcow3/Makefile
+	  $(AUTOMAKE) --gnu pyqcow-python2/Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
 	  *config.status*) \
@@ -876,7 +876,7 @@ check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) check-am
 all-am: Makefile $(LTLIBRARIES)
 installdirs:
-	for dir in "$(DESTDIR)$(pyexecdir3)"; do \
+	for dir in "$(DESTDIR)$(pyexecdir2)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: $(BUILT_SOURCES)
@@ -912,7 +912,6 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
 	-test -z "$(MAINTAINERCLEANFILES)" || rm -f $(MAINTAINERCLEANFILES)
-@HAVE_PYTHON3_FALSE@clean-local:
 clean: clean-am
 
 clean-am: clean-generic clean-libtool clean-local \
@@ -1002,11 +1001,11 @@ uninstall-am: uninstall-pyexecLTLIBRARIES
 .PRECIOUS: Makefile
 
 
-@HAVE_PYTHON3_TRUE@$(BUILT_SOURCES):
-@HAVE_PYTHON3_TRUE@	/bin/cp -f $(top_srcdir)/pyqcow/pyqcow*.[ch] .
+@HAVE_PYTHON2_TRUE@$(BUILT_SOURCES):
+@HAVE_PYTHON2_TRUE@	/bin/cp -f $(top_srcdir)/pyqcow/$@ $@
 
-@HAVE_PYTHON3_TRUE@clean-local:
-@HAVE_PYTHON3_TRUE@	/bin/rm -f pyqcow*.[ch]
+clean-local:
+	/bin/rm -f pyqcow*.[ch]
 
 distclean: clean
 	/bin/rm -f Makefile

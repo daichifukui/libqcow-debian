@@ -149,9 +149,10 @@ LTLIBRARIES = $(lib_LTLIBRARIES)
 libqcow_la_DEPENDENCIES =
 am_libqcow_la_OBJECTS = libqcow.lo libqcow_cluster_block.lo \
 	libqcow_cluster_table.lo libqcow_compression.lo \
-	libqcow_debug.lo libqcow_encryption.lo libqcow_error.lo \
-	libqcow_file.lo libqcow_i18n.lo libqcow_io_handle.lo \
-	libqcow_metadata.lo libqcow_notify.lo libqcow_support.lo
+	libqcow_debug.lo libqcow_deflate.lo libqcow_encryption.lo \
+	libqcow_error.lo libqcow_file.lo libqcow_i18n.lo \
+	libqcow_io_handle.lo libqcow_metadata.lo libqcow_notify.lo \
+	libqcow_support.lo
 libqcow_la_OBJECTS = $(am_libqcow_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -495,7 +496,7 @@ ax_pthread_pc_libs_private = @ax_pthread_pc_libs_private@
 ax_zlib_pc_libs_private = @ax_zlib_pc_libs_private@
 ax_zlib_spec_build_requires = @ax_zlib_spec_build_requires@
 ax_zlib_spec_requires = @ax_zlib_spec_requires@
-ax_zlib_static_spec_requires = @ax_zlib_static_spec_requires@
+ax_zlib_static_spec_build_requires = @ax_zlib_static_spec_build_requires@
 bindir = @bindir@
 build = @build@
 build_alias = @build_alias@
@@ -612,6 +613,7 @@ libqcow_la_SOURCES = \
 	libqcow_compression.c libqcow_compression.h \
 	libqcow_debug.c libqcow_debug.h \
 	libqcow_definitions.h \
+	libqcow_deflate.c libqcow_deflate.h \
 	libqcow_encryption.c libqcow_encryption.h \
 	libqcow_error.c libqcow_error.h \
 	libqcow_extern.h \
@@ -751,6 +753,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libqcow_cluster_table.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libqcow_compression.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libqcow_debug.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libqcow_deflate.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libqcow_encryption.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libqcow_error.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libqcow_file.Plo@am__quote@

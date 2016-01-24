@@ -240,6 +240,9 @@
 /* Define to 1 if you have the <libuna.h> header file. */
 #undef HAVE_LIBUNA_H
 
+/* Define to 1 if you have the `z' library (-lz). */
+#undef HAVE_LIBZ
+
 /* Define to 1 if you have the <limits.h> header file. */
 #undef HAVE_LIMITS_H
 
@@ -563,6 +566,10 @@
 
 /* Define to 1 if you have the <zlib.h> header file. */
 #undef HAVE_ZLIB_H
+
+/* Define to 1 if you have the `inflateInit', `inflate', `inflateEnd'
+   functions. */
+#undef HAVE_ZLIB_INFLATE
 
 /* Define to 1 if you have the `inflateInit2' function. */
 #undef HAVE_ZLIB_INFLATE_INIT2

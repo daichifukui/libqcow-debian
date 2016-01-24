@@ -119,22 +119,25 @@ CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 LTLIBRARIES = $(noinst_LTLIBRARIES)
 libfdata_la_LIBADD =
-am__libfdata_la_SOURCES_DIST = libfdata_btree.c libfdata_btree.h \
-	libfdata_btree_node.c libfdata_btree_node.h \
-	libfdata_btree_range.c libfdata_btree_range.h libfdata_cache.c \
-	libfdata_cache.h libfdata_definitions.h libfdata_error.c \
-	libfdata_error.h libfdata_extern.h libfdata_inline.h \
-	libfdata_libcdata.h libfdata_libcerror.h libfdata_libcnotify.h \
+am__libfdata_la_SOURCES_DIST = libfdata_area.c libfdata_area.h \
+	libfdata_btree.c libfdata_btree.h libfdata_btree_node.c \
+	libfdata_btree_node.h libfdata_btree_range.c \
+	libfdata_btree_range.h libfdata_cache.c libfdata_cache.h \
+	libfdata_definitions.h libfdata_error.c libfdata_error.h \
+	libfdata_extern.h libfdata_inline.h libfdata_libcdata.h \
+	libfdata_libcerror.h libfdata_libcnotify.h \
 	libfdata_libfcache.h libfdata_list.c libfdata_list.h \
 	libfdata_list_element.c libfdata_list_element.h \
 	libfdata_mapped_range.c libfdata_mapped_range.h \
 	libfdata_notify.c libfdata_notify.h libfdata_range.c \
 	libfdata_range.h libfdata_range_list.c libfdata_range_list.h \
+	libfdata_segments_array.c libfdata_segments_array.h \
 	libfdata_stream.c libfdata_stream.h libfdata_support.c \
 	libfdata_support.h libfdata_tree.c libfdata_tree.h \
 	libfdata_tree_node.c libfdata_tree_node.h libfdata_types.h \
 	libfdata_unused.h libfdata_vector.c libfdata_vector.h
-@HAVE_LOCAL_LIBFDATA_TRUE@am_libfdata_la_OBJECTS = libfdata_btree.lo \
+@HAVE_LOCAL_LIBFDATA_TRUE@am_libfdata_la_OBJECTS = libfdata_area.lo \
+@HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_btree.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_btree_node.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_btree_range.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_cache.lo libfdata_error.lo \
@@ -143,6 +146,7 @@ am__libfdata_la_SOURCES_DIST = libfdata_btree.c libfdata_btree.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_mapped_range.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_notify.lo libfdata_range.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_range_list.lo \
+@HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_segments_array.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_stream.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_support.lo libfdata_tree.lo \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_tree_node.lo \
@@ -487,7 +491,7 @@ ax_pthread_pc_libs_private = @ax_pthread_pc_libs_private@
 ax_zlib_pc_libs_private = @ax_zlib_pc_libs_private@
 ax_zlib_spec_build_requires = @ax_zlib_spec_build_requires@
 ax_zlib_spec_requires = @ax_zlib_spec_requires@
-ax_zlib_static_spec_requires = @ax_zlib_static_spec_requires@
+ax_zlib_static_spec_build_requires = @ax_zlib_static_spec_build_requires@
 bindir = @bindir@
 build = @build@
 build_alias = @build_alias@
@@ -586,6 +590,7 @@ zlib_LIBS = @zlib_LIBS@
 
 @HAVE_LOCAL_LIBFDATA_TRUE@noinst_LTLIBRARIES = libfdata.la
 @HAVE_LOCAL_LIBFDATA_TRUE@libfdata_la_SOURCES = \
+@HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_area.c libfdata_area.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_btree.c libfdata_btree.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_btree_node.c libfdata_btree_node.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_btree_range.c libfdata_btree_range.h \
@@ -604,6 +609,7 @@ zlib_LIBS = @zlib_LIBS@
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_notify.c libfdata_notify.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_range.c libfdata_range.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_range_list.c libfdata_range_list.h \
+@HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_segments_array.c libfdata_segments_array.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_stream.c libfdata_stream.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_support.c libfdata_support.h \
 @HAVE_LOCAL_LIBFDATA_TRUE@	libfdata_tree.c libfdata_tree.h \
@@ -669,6 +675,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_area.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_btree.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_btree_node.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_btree_range.Plo@am__quote@
@@ -680,6 +687,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_notify.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_range.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_range_list.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_segments_array.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_stream.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_support.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libfdata_tree.Plo@am__quote@

@@ -24,11 +24,11 @@
 
 #include <libqcow/types.h>
 
-#define LIBQCOW_VERSION						20160108
+#define LIBQCOW_VERSION						20160123
 
 /* The version string
  */
-#define LIBQCOW_VERSION_STRING					"20160108"
+#define LIBQCOW_VERSION_STRING					"20160123"
 
 /* The access flags definitions
  * bit 1        set to 1 for read access

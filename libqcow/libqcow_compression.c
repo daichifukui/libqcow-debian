@@ -35,6 +35,7 @@
 
 #include "libqcow_compression.h"
 #include "libqcow_definitions.h"
+#include "libqcow_deflate.h"
 #include "libqcow_libcerror.h"
 #include "libqcow_libcnotify.h"
 
@@ -54,8 +55,6 @@ int libqcow_decompress_data(
 
 #if defined( HAVE_ZLIB ) || defined( ZLIB_DLL )
 	z_stream zlib_stream;
-
-	uLongf zlib_uncompressed_data_size = 0;
 #endif
 
 	if( compressed_data == NULL )
@@ -173,7 +172,7 @@ int libqcow_decompress_data(
 
 		if( result == Z_STREAM_END )
 		{
-			*uncompressed_data_size = (size_t) zlib_uncompressed_data_size;
+			*uncompressed_data_size = (size_t) zlib_stream.total_out;
 
 			result = 1;
 		}
@@ -255,14 +254,24 @@ int libqcow_decompress_data(
 			}
 		}
 #else
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: missing support for deflate compression.",
-		 function );
+		result = libqcow_deflate_decompress(
+		          compressed_data,
+		          compressed_data_size,
+		          uncompressed_data,
+		          uncompressed_data_size,
+		          error );
 
-		return( -1 );
+		if( result != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_ENCRYPTION,
+			 LIBCERROR_ENCRYPTION_ERROR_GENERIC,
+			 "%s: unable to decompress deflate compressed data.",
+			 function );
+
+			return( -1 );
+		}
 #endif /* defined( HAVE_ZLIB ) || defined( ZLIB_DLL ) */
 	}
 	else

@@ -1,5 +1,5 @@
 Name: libqcow
-Version: 20160108
+Version: 20160123
 Release: 1
 Summary: Library to access the QEMU Copy-On-Write (QCOW) image file format
 Group: System Environment/Libraries
@@ -58,7 +58,7 @@ make %{?_smp_mflags}
 
 %install
 rm -rf %{buildroot}
-%make_instal
+%make_install
 
 %clean
 rm -rf %{buildroot}
@@ -104,6 +104,6 @@ rm -rf %{buildroot}
 %{_libdir}/python3*/site-packages/*.so
 
 %changelog
-* Fri Jan  8 2016 Joachim Metz <joachim.metz@gmail.com> 20160108-1
+* Sat Jan 23 2016 Joachim Metz <joachim.metz@gmail.com> 20160123-1
 - Auto-generated
 
