@@ -241,6 +241,9 @@
 /* Define to 1 if you have the <libuna.h> header file. */
 /* #undef HAVE_LIBUNA_H */
 
+/* Define to 1 if you have the `z' library (-lz). */
+/* #undef HAVE_LIBZ */
+
 /* Define to 1 if you have the <limits.h> header file. */
 #define HAVE_LIMITS_H 1
 
@@ -565,6 +568,10 @@
 /* Define to 1 if you have the <zlib.h> header file. */
 /* #undef HAVE_ZLIB_H */
 
+/* Define to 1 if you have the `inflateInit', `inflate', `inflateEnd'
+   functions. */
+#define HAVE_ZLIB_INFLATE 1
+
 /* Define to 1 if you have the `inflateInit2' function. */
 #define HAVE_ZLIB_INFLATE_INIT2 1
 
@@ -582,7 +589,7 @@
 #define PACKAGE_NAME "libqcow"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "libqcow 20160108"
+#define PACKAGE_STRING "libqcow 20160123"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "libqcow"
@@ -591,7 +598,7 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "20160108"
+#define PACKAGE_VERSION "20160123"
 
 /* The size of `int', as computed by sizeof. */
 #define SIZEOF_INT 4
@@ -618,7 +625,7 @@
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "20160108"
+#define VERSION "20160123"
 
 /* Enable large inode numbers on Mac OS X 10.5.  */
 #ifndef _DARWIN_USE_64_BIT_INODE

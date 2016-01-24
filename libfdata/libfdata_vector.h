@@ -245,14 +245,10 @@ int libfdata_vector_get_number_of_elements(
 
 /* Mapped range functions
  */
-int libfdata_vector_calculate_mapped_ranges(
-     libfdata_internal_vector_t *internal_vector,
-     libcerror_error_t **error );
-
 LIBFDATA_EXTERN \
 int libfdata_vector_get_element_index_at_offset(
      libfdata_vector_t *vector,
-     off64_t offset,
+     off64_t element_value_offset,
      int *element_index,
      off64_t *element_data_offset,
      libcerror_error_t **error );
@@ -274,7 +270,7 @@ int libfdata_vector_get_element_value_at_offset(
      libfdata_vector_t *vector,
      intptr_t *file_io_handle,
      libfcache_cache_t *cache,
-     off64_t offset,
+     off64_t element_value_offset,
      off64_t *element_data_offset,
      intptr_t **element_value,
      uint8_t read_flags,

@@ -33,11 +33,11 @@
  * for local use of libfdata
  */
 #else
-#define LIBFDATA_VERSION						20160106
+#define LIBFDATA_VERSION						20160116
 
 /* The libfdata version string
  */
-#define LIBFDATA_VERSION_STRING						"20160106"
+#define LIBFDATA_VERSION_STRING						"20160116"
 
 /* The library flag definitions
  */
@@ -54,6 +54,14 @@ enum LIBFDATA_FLAGS
 	/* The mapped ranges need to be calculated
 	 */
 	LIBFDATA_FLAG_CALCULATE_MAPPED_RANGES				= 0x80
+};
+
+/* The area element value flag definitions
+ */
+enum LIBFDATA_AREA_ELEMENT_VALUE_FLAGS
+{
+	LIBFDATA_AREA_ELEMENT_VALUE_FLAG_NON_MANAGED			= LIBFDATA_FLAG_DATA_NON_MANAGED,
+	LIBFDATA_AREA_ELEMENT_VALUE_FLAG_MANAGED			= LIBFDATA_FLAG_DATA_MANAGED
 };
 
 /* The balanced tree leaf value flag definitions
