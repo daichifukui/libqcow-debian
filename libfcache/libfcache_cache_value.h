@@ -1,7 +1,7 @@
 /*
  * Cache value functions
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -69,6 +69,7 @@ int libfcache_cache_value_initialize(
      libfcache_cache_value_t **cache_value,
      libcerror_error_t **error );
 
+LIBFCACHE_EXTERN \
 int libfcache_cache_value_free(
      libfcache_cache_value_t **cache_value,
      libcerror_error_t **error );
@@ -114,5 +115,5 @@ int libfcache_cache_value_set_value(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBFCACHE_INTERNAL_CACHE_VALUE_H ) */
 

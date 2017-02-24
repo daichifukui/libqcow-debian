@@ -1,7 +1,7 @@
 /*
  * Error functions
  *
- * Copyright (C) 2011-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -20,9 +20,8 @@
  */
 
 #include <common.h>
+#include <file_stream.h>
 #include <types.h>
-
-#include <stdio.h>
 
 #include "libcaes_error.h"
 #include "libcaes_libcerror.h"
@@ -45,9 +44,13 @@ int libcaes_error_fprint(
      libcaes_error_t *error,
      FILE *stream )
 {
-	return( libcerror_error_fprint(
-	         (libcerror_error_t *) error,
-	         stream ) );
+	int print_count = 0;
+
+	print_count = libcerror_error_fprint(
+	               (libcerror_error_t *) error,
+	               stream );
+
+	return( print_count );
 }
 
 /* Prints a descriptive string of the error to the string
@@ -59,10 +62,14 @@ int libcaes_error_sprint(
      char *string,
      size_t size )
 {
-	return( libcerror_error_sprint(
-	         (libcerror_error_t *) error,
-	         string,
-	         size ) );
+	int print_count = 0;
+
+	print_count = libcerror_error_sprint(
+	               (libcerror_error_t *) error,
+	               string,
+	               size );
+
+	return( print_count );
 }
 
 /* Prints a backtrace of the error to the stream
@@ -72,9 +79,13 @@ int libcaes_error_backtrace_fprint(
      libcaes_error_t *error,
       FILE *stream )
 {
-	return( libcerror_error_backtrace_fprint(
-	         (libcerror_error_t *) error,
-	         stream ) );
+	int print_count = 0;
+
+	print_count = libcerror_error_backtrace_fprint(
+	               (libcerror_error_t *) error,
+	               stream );
+
+	return( print_count );
 }
 
 /* Prints a backtrace of the error to the string
@@ -86,11 +97,15 @@ int libcaes_error_backtrace_sprint(
      char *string,
      size_t size )
 {
-	return( libcerror_error_backtrace_sprint(
-	         (libcerror_error_t *) error,
-	         string,
-	         size ) );
+	int print_count = 0;
+
+	print_count = libcerror_error_backtrace_sprint(
+	               (libcerror_error_t *) error,
+	               string,
+	               size );
+
+	return( print_count );
 }
 
-#endif
+#endif /* !defined( HAVE_LOCAL_LIBCAES ) */
 

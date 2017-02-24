@@ -1,7 +1,7 @@
 /*
  * The internal type definitions
  *
- * Copyright (C) 2006-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -25,9 +25,9 @@
 #include <common.h>
 #include <types.h>
 
-/* Define HAVE_LOCAL_LIBCDATA for local use of libcstring
- * The definitions in <libcstring/types.h> are copied here
- * for local use of libcstring
+/* Define HAVE_LOCAL_LIBCDATA for local use of libcdata
+ * The definitions in <libcdata/types.h> are copied here
+ * for local use of libcdata
  */
 #if defined( HAVE_LOCAL_LIBCDATA )
 
@@ -39,7 +39,6 @@ typedef struct libcdata_btree {}	libcdata_btree_t;
 typedef struct libcdata_list {}		libcdata_list_t;
 typedef struct libcdata_list_element {}	libcdata_list_element_t;
 typedef struct libcdata_range_list {}	libcdata_range_list_t;
-typedef struct libcdata_tree {}		libcdata_tree_t;
 typedef struct libcdata_tree_node {}	libcdata_tree_node_t;
 
 #else
@@ -48,12 +47,11 @@ typedef intptr_t libcdata_btree_t;
 typedef intptr_t libcdata_list_t;
 typedef intptr_t libcdata_list_element_t;
 typedef intptr_t libcdata_range_list_t;
-typedef intptr_t libcdata_tree_t;
 typedef intptr_t libcdata_tree_node_t;
 
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) && !defined( WINAPI ) */
 
-#endif
+#endif /* defined( HAVE_LOCAL_LIBCDATA ) */
 
-#endif
+#endif /* !defined( _LIBCDATA_INTERNAL_TYPES_H ) */
 

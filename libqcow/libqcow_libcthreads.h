@@ -1,7 +1,7 @@
 /*
  * The internal libcthreads header
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -56,9 +56,9 @@
 
 #include <libcthreads.h>
 
-#endif
+#endif /* defined( HAVE_LOCAL_LIBCTHREADS ) */
 
 #endif /* defined( HAVE_LIBQCOW_MULTI_THREAD_SUPPORT ) */
 
-#endif
+#endif /* !defined( _LIBQCOW_LIBCTHREADS_H ) */
 

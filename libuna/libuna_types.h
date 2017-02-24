@@ -1,7 +1,7 @@
 /*
  * The internal type definitions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -47,7 +47,7 @@ typedef uint16_t libuna_utf16_character_t;
  */
 typedef uint32_t libuna_utf32_character_t;
 
-#endif
-
-#endif
+#endif /* defined( HAVE_LOCAL_LIBUNA ) */
+ 
+#endif /* !defined( _LIBUNA_INTERNAL_TYPES_H ) */
 

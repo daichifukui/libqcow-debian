@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCERROR_VERSION				20160105
+#define LIBCERROR_VERSION				20170115
 
-/* The libcstring version string
+/* The libcerror version string
  */
-#define LIBCERROR_VERSION_STRING			"20160105"
+#define LIBCERROR_VERSION_STRING			"20170115"
 
 /* The error domains
  */
@@ -319,5 +319,5 @@ enum LIBCERROR_RUNTIME_ERROR
 
 #endif /* !defined( HAVE_LOCAL_LIBCERROR ) */
 
-#endif
+#endif /* !defined( LIBCERROR_INTERNAL_DEFINITIONS_H ) */
 

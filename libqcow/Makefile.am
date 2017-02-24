@@ -2,7 +2,6 @@ AM_CPPFLAGS = \
 	-DLOCALEDIR=\"$(datadir)/locale\" \
 	-I$(top_srcdir)/include \
 	-I$(top_srcdir)/common \
-	@LIBCSTRING_CPPFLAGS@ \
 	@LIBCERROR_CPPFLAGS@ \
 	@LIBCTHREADS_CPPFLAGS@ \
 	@LIBCDATA_CPPFLAGS@ \
@@ -13,10 +12,10 @@ AM_CPPFLAGS = \
 	@LIBCFILE_CPPFLAGS@ \
 	@LIBCPATH_CPPFLAGS@ \
 	@LIBBFIO_CPPFLAGS@ \
+	@LIBCAES_CPPFLAGS@ \
 	@LIBFCACHE_CPPFLAGS@ \
 	@LIBFDATA_CPPFLAGS@ \
 	@ZLIB_CPPFLAGS@ \
-	@LIBCAES_CPPFLAGS@ \
 	@LIBCRYPTO_CPPFLAGS@ \
 	@PTHREAD_CPPFLAGS@
 
@@ -42,12 +41,10 @@ libqcow_la_SOURCES = \
 	libqcow_libcerror.h \
 	libqcow_libclocale.h \
 	libqcow_libcnotify.h \
-	libqcow_libcstring.h \
 	libqcow_libcthreads.h \
 	libqcow_libfcache.h \
 	libqcow_libfdata.h \
 	libqcow_libuna.h \
-	libqcow_metadata.c libqcow_metadata.h \
 	libqcow_notify.c libqcow_notify.h \
 	libqcow_support.c libqcow_support.h \
 	libqcow_types.h \
@@ -55,7 +52,6 @@ libqcow_la_SOURCES = \
 	qcow_file_header.h
 
 libqcow_la_LIBADD = \
-	@LIBCSTRING_LIBADD@ \
 	@LIBCERROR_LIBADD@ \
 	@LIBCTHREADS_LIBADD@ \
 	@LIBCDATA_LIBADD@ \

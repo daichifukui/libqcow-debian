@@ -1,7 +1,7 @@
 /*
  * The internal type definitions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -19,8 +19,8 @@
  * along with this software.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBCFILE_TYPES_H )
-#define _LIBCFILE_TYPES_H
+#if !defined( _LIBCFILE_INTERNAL_TYPES_H )
+#define _LIBCFILE_INTERNAL_TYPES_H
 
 #include <common.h>
 #include <types.h>
@@ -34,16 +34,14 @@
 /* The following type definitions hide internal data structures
  */
 #if defined( HAVE_DEBUG_OUTPUT ) && !defined( WINAPI )
-typedef struct libcfile_file {}		libcfile_file_t;
-typedef struct libcfile_stream {}	libcfile_stream_t;
+typedef struct libcfile_file {}	libcfile_file_t;
 
 #else
 typedef intptr_t libcfile_file_t;
-typedef intptr_t libcfile_stream_t;
 
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) && !defined( WINAPI ) */
 
-#endif
+#endif /* defined( HAVE_LOCAL_LIBCFILE ) */
 
-#endif
+#endif /* !defined( _LIBCFILE_INTERNAL_TYPES_H ) */
 

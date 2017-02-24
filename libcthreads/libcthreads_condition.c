@@ -1,7 +1,7 @@
 /*
  * Condition functions
  *
- * Copyright (C) 2012-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2012-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -106,7 +106,10 @@ int libcthreads_condition_initialize(
 		 "%s: unable to clear condition.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_condition );
+
+		return( -1 );
 	}
 #if defined( WINAPI ) && ( WINVER >= 0x0600 )
 	InitializeConditionVariable(
@@ -593,7 +596,7 @@ int libcthreads_condition_wait(
 	EnterCriticalSection(
 	 &( internal_condition->wait_critical_section ) );
 
-	internal_condition->number_of_waiting_threads += 1;
+	internal_condition->number_of_waiting_threads++;
 
 	LeaveCriticalSection(
 	 &( internal_condition->wait_critical_section ) );
@@ -621,7 +624,7 @@ int libcthreads_condition_wait(
 	EnterCriticalSection(
 	 &( internal_condition->wait_critical_section ) );
 
-	internal_condition->number_of_waiting_threads -= 1;
+	internal_condition->number_of_waiting_threads--;
 
 	if( ( internal_condition->number_of_waiting_threads == 0 )
 	 && ( internal_condition->signal_is_broadcast != 0 ) )

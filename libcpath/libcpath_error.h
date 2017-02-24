@@ -1,7 +1,7 @@
 /*
  * Error functions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -23,9 +23,8 @@
 #define _LIBCPATH_INTERNAL_ERROR_H
 
 #include <common.h>
+#include <file_stream.h>
 #include <types.h>
-
-#include <stdio.h>
 
 #if !defined( HAVE_LOCAL_LIBCPATH )
 #include <libcpath/error.h>
@@ -71,5 +70,5 @@ int libcpath_error_backtrace_sprint(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBCPATH_INTERNAL_ERROR_H ) */
 

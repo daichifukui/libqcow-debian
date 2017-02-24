@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCPATH_VERSION			20160105
+#define LIBCPATH_VERSION			20170108
 
-/* The libcstring version string
+/* The libcpath version string
  */
-#define LIBCPATH_VERSION_STRING			"20160105"
+#define LIBCPATH_VERSION_STRING			"20170108"
 
 #if defined( WINAPI )
 #define LIBCPATH_SEPARATOR			'\\'

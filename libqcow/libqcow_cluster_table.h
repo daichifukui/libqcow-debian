@@ -1,7 +1,7 @@
 /*
  * Cluster table functions
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -75,5 +75,5 @@ int libqcow_cluster_table_read(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBQCOW_CLUSTER_TABLE_H ) */
 
