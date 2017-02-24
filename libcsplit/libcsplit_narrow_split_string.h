@@ -1,7 +1,7 @@
 /*
  * Split narrow string functions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -103,5 +103,5 @@ int libcsplit_narrow_split_string_set_segment_by_index(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBCSPLIT_INTERNAL_NARROW_SPLIT_STRING_H ) */
 

@@ -1,7 +1,7 @@
 /*
  * Array functions
  *
- * Copyright (C) 2006-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -19,8 +19,8 @@
  * along with this software.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBCDATA_INTERNAL_ARRAY_H )
-#define _LIBCDATA_INTERNAL_ARRAY_H
+#if !defined( _LIBCDATA_ARRAY_H )
+#define _LIBCDATA_ARRAY_H
 
 #include <common.h>
 #include <types.h>
@@ -185,9 +185,16 @@ int libcdata_array_insert_entry(
      uint8_t insert_flags,
      libcerror_error_t **error );
 
+LIBCDATA_EXTERN \
+int libcdata_array_remove_entry(
+     libcdata_array_t *array,
+     int entry_index,
+     intptr_t **entry,
+     libcerror_error_t **error );
+
 #if defined( __cplusplus )
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBCDATA_ARRAY_H ) */
 

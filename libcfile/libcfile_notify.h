@@ -1,7 +1,7 @@
 /*
- * Notification function
+ * Notification functions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -59,5 +59,5 @@ int libcfile_notify_stream_close(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBCFILE_NOTIFY_H ) */
 

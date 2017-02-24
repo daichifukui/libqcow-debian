@@ -1,7 +1,7 @@
 /*
  * Notification print functions
  *
- * Copyright (C) 2008-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -51,5 +51,5 @@ int libcnotify_print_error_backtrace(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBCNOTIFY_PRINT_H ) */
 

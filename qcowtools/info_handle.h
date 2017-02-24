@@ -1,7 +1,7 @@
 /*
  * Info handle
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -28,7 +28,6 @@
 
 #include "qcowtools_libcerror.h"
 #include "qcowtools_libcnotify.h"
-#include "qcowtools_libcstring.h"
 #include "qcowtools_libqcow.h"
 
 #if defined( __cplusplus )
@@ -43,7 +42,7 @@ struct info_handle
 	 */
 	libqcow_file_t *input_file;
 
-	/* The nofication output stream
+	/* The notification output stream
 	 */
 	FILE *notify_stream;
 };
@@ -62,7 +61,7 @@ int info_handle_signal_abort(
 
 int info_handle_open_input(
      info_handle_t *info_handle,
-     const libcstring_system_character_t *filename,
+     const system_character_t *filename,
      libcerror_error_t **error );
 
 int info_handle_close(
@@ -77,5 +76,5 @@ int info_handle_file_fprint(
 }
 #endif
 
-#endif
+#endif /* !defined( _INFO_HANDLE_H ) */
 

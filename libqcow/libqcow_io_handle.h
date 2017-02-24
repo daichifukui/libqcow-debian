@@ -1,7 +1,7 @@
 /*
  * Input/Output (IO) handle functions
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -157,5 +157,5 @@ int libqcow_io_handle_read_cluster_block(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBQCOW_IO_HANDLE_H ) */
 

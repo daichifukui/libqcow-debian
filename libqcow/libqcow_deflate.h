@@ -1,7 +1,7 @@
 /*
  * Deflate (zlib) (un)compression functions
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -131,5 +131,5 @@ int libqcow_deflate_decompress(
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBQCOW_DEFLATE_COMPRESSION_H ) */
 

@@ -1,7 +1,7 @@
 /*
  * Type definitions for libqcow
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -181,20 +181,20 @@ typedef int64_t off64_t;
 #elif defined( WINAPI )
 #include <wchar.h>
 
-#elif 0 || defined( HAVE_WCHAR_H )
+#elif 1 || defined( HAVE_WCHAR_H )
 
 /* __USE_UNIX98 is required to add swprintf definition
  */
 #if !defined( __USE_UNIX98 )
 #define __USE_UNIX98
-#define LIBCSTRING_DEFINITION_UNIX98
+#define LIBQCOW_DEFINITION_UNIX98
 #endif
 
 #include <wchar.h>
 
-#if defined( LIBCSTRING_DEFINITION_UNIX98 )
+#if defined( LIBQCOW_DEFINITION_UNIX98 )
 #undef __USE_UNIX98
-#undef LIBCSTRING_DEFINITION_UNIX98
+#undef LIBQCOW_DEFINITION_UNIX98
 #endif
 
 #endif
@@ -207,5 +207,5 @@ typedef intptr_t libqcow_file_t;
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBQCOW_TYPES_H ) */
 

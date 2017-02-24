@@ -1,7 +1,7 @@
 /*
  * Codepage definitions for libqcow
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -118,5 +118,5 @@ enum LIBQCOW_CODEPAGES
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBQCOW_CODEPAGE_H ) */
 

@@ -1,7 +1,7 @@
 /*
  * The internal libqcow header
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -27,11 +27,11 @@
 /* If Cygwin libtool DLL support is enabled set LIBQCOW_DLL_IMPORT
  * before including libqcow.h
  */
-#if defined( _WIN32 ) && defined( DLL_EXPORT )
+#if defined( _WIN32 ) && defined( DLL_IMPORT ) && !defined( HAVE_STATIC_EXECUTABLES )
 #define LIBQCOW_DLL_IMPORT
 #endif
 
 #include <libqcow.h>
 
-#endif
+#endif /* !defined( _QCOWTOOLS_LIBQCOW_H ) */
 

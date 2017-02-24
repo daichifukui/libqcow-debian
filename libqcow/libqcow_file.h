@@ -1,7 +1,7 @@
 /*
  * File functions
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -34,14 +34,6 @@
 #include "libqcow_libcthreads.h"
 #include "libqcow_libfcache.h"
 #include "libqcow_libfdata.h"
-
-#if defined( _MSC_VER ) || defined( __BORLANDC__ ) || defined( __MINGW32_VERSION ) || defined( __MINGW64_VERSION_MAJOR )
-
-/* This inclusion is needed otherwise some linkers
- * mess up exporting the metadata functions
- */
-#include "libqcow_metadata.h"
-#endif
 
 #if defined( __cplusplus )
 extern "C" {
@@ -171,7 +163,7 @@ int libqcow_file_close(
      libqcow_file_t *file,
      libcerror_error_t **error );
 
-int libqcow_file_open_read(
+int libqcow_internal_file_open_read(
      libqcow_internal_file_t *internal_file,
      libbfio_handle_t *file_io_handle,
      libcerror_error_t **error );
@@ -264,9 +256,27 @@ int libqcow_file_set_utf16_password(
      size_t utf16_string_length,
      libcerror_error_t **error );
 
+LIBQCOW_EXTERN \
+int libqcow_file_get_media_size(
+     libqcow_file_t *file,
+     size64_t *media_size,
+     libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_get_format_version(
+     libqcow_file_t *file,
+     uint32_t *format_version,
+     libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_get_encryption_method(
+     libqcow_file_t *file,
+     uint32_t *encryption_method,
+     libcerror_error_t **error );
+
 #if defined( __cplusplus )
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBQCOW_INTERNAL_FILE_H ) */
 

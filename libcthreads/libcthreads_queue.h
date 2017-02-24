@@ -1,7 +1,7 @@
 /*
  * Queue functions
  *
- * Copyright (C) 2012-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2012-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -81,17 +81,14 @@ int libcthreads_queue_initialize(
 LIBCTHREADS_EXTERN \
 int libcthreads_queue_free(
      libcthreads_queue_t **queue,
+     int (*value_free_function)(
+            intptr_t **value,
+            libcerror_error_t **error ),
      libcerror_error_t **error );
 
 LIBCTHREADS_EXTERN \
 int libcthreads_queue_empty(
      libcthreads_queue_t *queue,
-     libcerror_error_t **error );
-
-LIBCTHREADS_EXTERN \
-int libcthreads_queue_pop(
-     libcthreads_queue_t *queue,
-     intptr_t **value,
      libcerror_error_t **error );
 
 LIBCTHREADS_EXTERN \
@@ -101,9 +98,9 @@ int libcthreads_queue_try_pop(
      libcerror_error_t **error );
 
 LIBCTHREADS_EXTERN \
-int libcthreads_queue_push(
+int libcthreads_queue_pop(
      libcthreads_queue_t *queue,
-     intptr_t *value,
+     intptr_t **value,
      libcerror_error_t **error );
 
 LIBCTHREADS_EXTERN \
@@ -112,11 +109,28 @@ int libcthreads_queue_try_push(
      intptr_t *value,
      libcerror_error_t **error );
 
+LIBCTHREADS_EXTERN \
+int libcthreads_queue_push(
+     libcthreads_queue_t *queue,
+     intptr_t *value,
+     libcerror_error_t **error );
+
+LIBCTHREADS_EXTERN \
+int libcthreads_queue_push_sorted(
+     libcthreads_queue_t *queue,
+     intptr_t *value,
+     int (*value_compare_function)(
+            intptr_t *first_value,
+            intptr_t *second_value,
+            libcerror_error_t **error ),
+     uint8_t sort_flags,
+     libcerror_error_t **error );
+
 #endif /* !defined( HAVE_LOCAL_LIBCTHREADS ) || defined( HAVE_MULTI_THREAD_SUPPORT ) */
 
 #if defined( __cplusplus )
 }
 #endif
 
-#endif
+#endif /* !defined( _LIBCTHREADS_INTERNAL_QUEUE_H ) */
 

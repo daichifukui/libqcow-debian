@@ -1,7 +1,7 @@
 /*
  * Python bindings for libqcow (pyqcow)
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -57,5 +57,5 @@ PyMODINIT_FUNC initpyqcow(
 }
 #endif
 
-#endif
+#endif /* !defined( _PYQCOW_H ) */
 

@@ -1,7 +1,7 @@
 /*
  * Features of libqcow
  *
- * Copyright (C) 2010-2016, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -24,7 +24,7 @@
 
 /* The libqcow type support features
  */
-#if defined( HAVE_WIDE_CHARACTER_TYPE ) || 0
+#if defined( WINAPI ) || 0
 #define LIBQCOW_HAVE_WIDE_CHARACTER_TYPE	1
 #endif
 
@@ -46,5 +46,5 @@
 #endif
 #endif
 
-#endif
+#endif /* !defined( _LIBQCOW_FEATURES_H ) */
 

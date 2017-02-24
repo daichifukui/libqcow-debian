@@ -1,5 +1,5 @@
 Name: libqcow
-Version: 20160123
+Version: 20170222
 Release: 1
 Summary: Library to access the QEMU Copy-On-Write (QCOW) image file format
 Group: System Environment/Libraries
@@ -7,8 +7,8 @@ License: LGPL
 Source: %{name}-%{version}.tar.gz
 URL: https://github.com/libyal/libqcow/
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
-Requires:         openssl       zlib
-BuildRequires:         openssl-devel       zlib-devel
+Requires:         openssl      zlib
+BuildRequires:         openssl-devel      zlib-devel
 
 %description
 libqcow is a library to access the QEMU Copy-On-Write (QCOW) image file format
@@ -25,7 +25,7 @@ Header files and libraries for developing applications for libqcow.
 %package tools
 Summary: Several tools for reading QEMU Copy-On-Write (QCOW) image files
 Group: Applications/System
-Requires: libqcow = %{version}-%{release}  fuse-libs
+Requires: libqcow = %{version}-%{release} fuse-libs
 BuildRequires: fuse-devel
 
 %description tools
@@ -104,6 +104,6 @@ rm -rf %{buildroot}
 %{_libdir}/python3*/site-packages/*.so
 
 %changelog
-* Sat Jan 23 2016 Joachim Metz <joachim.metz@gmail.com> 20160123-1
+* Thu Feb 23 2017 Joachim Metz <joachim.metz@gmail.com> 20170222-1
 - Auto-generated
 
