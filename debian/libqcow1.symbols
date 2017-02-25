@@ -47,7 +47,6 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_file_initialize@Base 20150105
  libqcow_file_open@Base 20150105
  libqcow_file_open_file_io_handle@Base 20150105
- libqcow_file_open_read@Base 20150105
  libqcow_file_read_buffer@Base 20150105
  libqcow_file_read_buffer_at_offset@Base 20150105
  libqcow_file_seek_offset@Base 20150105
@@ -61,6 +60,7 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_get_codepage@Base 20150105
  libqcow_get_version@Base 20150105
  libqcow_i18n_initialize@Base 20150105
+ libqcow_internal_file_open_read@Base 20170222
  libqcow_internal_file_read_buffer_from_file_io_handle@Base 20150105
  libqcow_internal_file_seek_offset@Base 20150105
  libqcow_io_handle_clear@Base 20150105
