@@ -1,3 +1,10 @@
+libqcow (20170222-2) unstable; urgency=medium
+
+  * Modernize package: Fix Vcs URLs, remove -dbg package, bump DH compat
+    level, Standards-Version
+
+ -- Hilko Bengen <bengen@debian.org>  Mon, 13 Nov 2017 13:27:49 +0100
+
 libqcow (20170222-1) unstable; urgency=medium
 
   * New upstream version 20170222
