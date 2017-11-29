@@ -1,3 +1,9 @@
+libqcow (20170222-3) unstable; urgency=medium
+
+  * Fix syntax error in debian/control (Closes: #881653)
+
+ -- Hilko Bengen <bengen@debian.org>  Wed, 29 Nov 2017 15:30:34 +0100
+
 libqcow (20170222-2) unstable; urgency=medium
 
   * Modernize package: Fix Vcs URLs, remove -dbg package, bump DH compat
