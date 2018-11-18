@@ -1,7 +1,7 @@
 /*
  * Shows information obtained from a QEMU Copy-On-Write (QCOW) image file
  *
- * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -24,6 +24,12 @@
 #include <memory.h>
 #include <system_string.h>
 #include <types.h>
+
+#include <stdio.h>
+
+#if defined( HAVE_IO_H ) || defined( WINAPI )
+#include <io.h>
+#endif
 
 #if defined( HAVE_UNISTD_H )
 #include <unistd.h>
@@ -151,7 +157,7 @@ int main( int argc, char * const argv[] )
 
 		goto on_error;
 	}
-	qcowoutput_version_fprint(
+	qcowtools_output_version_fprint(
 	 stdout,
 	 program );
 
@@ -186,7 +192,7 @@ int main( int argc, char * const argv[] )
 				break;
 
 			case (system_integer_t) 'V':
-				qcowoutput_copyright_fprint(
+				qcowtools_output_copyright_fprint(
 				 stdout );
 
 				return( EXIT_SUCCESS );

@@ -1,7 +1,7 @@
 if HAVE_LOCAL_LIBCERROR
 AM_CPPFLAGS = \
 	-I$(top_srcdir)/include \
-	-I$(top_srcdir)/common
+	-I$(top_srcdir)/common 
 
 noinst_LTLIBRARIES = libcerror.la
 

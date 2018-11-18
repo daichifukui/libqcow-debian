@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2006-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -37,8 +37,11 @@
 
 #include <libcdata/extern.h>
 
+#define LIBCDATA_EXTERN_VARIABLE	LIBCDATA_EXTERN
+
 #else
-#define LIBCDATA_EXTERN	/* extern */
+#define LIBCDATA_EXTERN		/* extern */
+#define LIBCDATA_EXTERN_VARIABLE	extern
 
 #endif /* !defined( HAVE_LOCAL_LIBCDATA ) */
 

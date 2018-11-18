@@ -1,7 +1,7 @@
 /*
  * Common output functions for the qcowtools
  *
- * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -93,7 +93,7 @@ int qcowtools_output_initialize(
 
 /* Prints the copyright information
  */
-void qcowoutput_copyright_fprint(
+void qcowtools_output_copyright_fprint(
       FILE *stream )
 {
 	if( stream == NULL )
@@ -104,7 +104,7 @@ void qcowoutput_copyright_fprint(
 	 */
 	fprintf(
 	 stream,
-	 _( "Copyright (C) 2010-2017, %s.\n" ),
+	 _( "Copyright (C) 2010-2018, %s.\n" ),
 	 _( "Joachim Metz" ) );
 
 	fprintf(
@@ -125,7 +125,7 @@ void qcowoutput_copyright_fprint(
 
 /* Prints the (basic) version information
  */
-void qcowoutput_version_fprint(
+void qcowtools_output_version_fprint(
       FILE *stream,
       const char *program )
 {
@@ -146,7 +146,7 @@ void qcowoutput_version_fprint(
 
 /* Prints the detailed version information
  */
-void qcowoutput_version_detailed_fprint(
+void qcowtools_output_version_detailed_fprint(
       FILE *stream,
       const char *program )
 {

@@ -18,6 +18,9 @@
 /* Define to 1 if you have the `chdir' function. */
 #undef HAVE_CHDIR
 
+/* Define to 1 if you have the `clock_gettime' function. */
+#undef HAVE_CLOCK_GETTIME
+
 /* Define to 1 if you have the `close' function. */
 #undef HAVE_CLOSE
 
@@ -47,6 +50,12 @@
 
 /* Define to 1 if you have the <errno.h> header file. */
 #undef HAVE_ERRNO_H
+
+/* Define to 1 if you have the `EVP_CIPHER_CTX_cleanup' function". */
+#undef HAVE_EVP_CIPHER_CTX_CLEANUP
+
+/* Define to 1 if you have the `EVP_CIPHER_CTX_init' function". */
+#undef HAVE_EVP_CIPHER_CTX_INIT
 
 /* Define to 1 if you have the `fclose' function. */
 #undef HAVE_FCLOSE
@@ -306,6 +315,9 @@
 /* Define to 1 if you have the mkdir function with a second mode argument. */
 #undef HAVE_MKDIR_MODE
 
+/* Define to 1 if you have the `mkstemp' function. */
+#undef HAVE_MKSTEMP
+
 /* Define to 1 if multi thread support should be used. */
 #undef HAVE_MULTI_THREAD_SUPPORT
 
@@ -341,15 +353,6 @@
 
 /* Define to 1 if you have the <pthread.h> header file. */
 #undef HAVE_PTHREAD_H
-
-/* Define to 1 if you have Python */
-#undef HAVE_PYTHON
-
-/* Define to 1 if you have Python 2 */
-#undef HAVE_PYTHON2
-
-/* Define to 1 if you have Python 3 */
-#undef HAVE_PYTHON3
 
 /* Define to 1 if you have the <Python.h> header file. */
 #undef HAVE_PYTHON_H
@@ -516,9 +519,6 @@
 /* Define to 1 if wide character type should be used. */
 #undef HAVE_WIDE_CHARACTER_TYPE
 
-/* Define to 1 if you have the <wincrypt.h> header file. */
-#undef HAVE_WINCRYPT_H
-
 /* Define to 1 if you have the <windows.h> header file. */
 #undef HAVE_WINDOWS_H
 
@@ -576,6 +576,9 @@
 
 /* The size of `int', as computed by sizeof. */
 #undef SIZEOF_INT
+
+/* The size of `long', as computed by sizeof. */
+#undef SIZEOF_LONG
 
 /* The size of `off_t', as computed by sizeof. */
 #undef SIZEOF_OFF_T

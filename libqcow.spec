@@ -1,53 +1,54 @@
 Name: libqcow
-Version: 20170222
+Version: 20181117
 Release: 1
-Summary: Library to access the QEMU Copy-On-Write (QCOW) image file format
+Summary: Library to access the QEMU Copy-On-Write (QCOW) image format
 Group: System Environment/Libraries
 License: LGPL
 Source: %{name}-%{version}.tar.gz
-URL: https://github.com/libyal/libqcow/
+URL: https://github.com/libyal/libqcow
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Requires:         openssl      zlib
-BuildRequires:         openssl-devel      zlib-devel
+BuildRequires: gcc         openssl-devel      zlib-devel
 
-%description
-libqcow is a library to access the QEMU Copy-On-Write (QCOW) image file format
+%description -n libqcow
+Library to access the QEMU Copy-On-Write (QCOW) image format
 
-%package devel
+%package -n libqcow-devel
 Summary: Header files and libraries for developing applications for libqcow
 Group: Development/Libraries
-Requires: libqcow = %{version}-%{release} fuse-libs
-BuildRequires: fuse-devel
+Requires: libqcow = %{version}-%{release}
 
-%description devel
+%description -n libqcow-devel
 Header files and libraries for developing applications for libqcow.
 
-%package tools
-Summary: Several tools for reading QEMU Copy-On-Write (QCOW) image files
-Group: Applications/System
-Requires: libqcow = %{version}-%{release} fuse-libs
-BuildRequires: fuse-devel
-
-%description tools
-Several tools for reading QEMU Copy-On-Write (QCOW) image files
-
-%package python
+%package -n libqcow-python2
+Obsoletes: libqcow-python < %{version}
+Provides: libqcow-python = %{version}
 Summary: Python 2 bindings for libqcow
 Group: System Environment/Libraries
-Requires: libqcow = %{version}-%{release} python
-BuildRequires: python-devel
+Requires: libqcow = %{version}-%{release} python2
+BuildRequires: python2-devel
 
-%description python
+%description -n libqcow-python2
 Python 2 bindings for libqcow
 
-%package python3
+%package -n libqcow-python3
 Summary: Python 3 bindings for libqcow
 Group: System Environment/Libraries
 Requires: libqcow = %{version}-%{release} python3
 BuildRequires: python3-devel
 
-%description python3
+%description -n libqcow-python3
 Python 3 bindings for libqcow
+
+%package -n libqcow-tools
+Summary: Several tools for reading QEMU Copy-On-Write (QCOW) image files
+Group: Applications/System
+Requires: libqcow = %{version}-%{release} fuse-libs
+BuildRequires: fuse-devel
+
+%description -n libqcow-tools
+Several tools for reading QEMU Copy-On-Write (QCOW) image files
 
 %prep
 %setup -q
@@ -67,14 +68,16 @@ rm -rf %{buildroot}
 
 %postun -p /sbin/ldconfig
 
-%files
+%files -n libqcow
 %defattr(644,root,root,755)
-%doc AUTHORS COPYING NEWS README
+%license COPYING
+%doc AUTHORS README
 %attr(755,root,root) %{_libdir}/*.so.*
 
-%files devel
+%files -n libqcow-devel
 %defattr(644,root,root,755)
-%doc AUTHORS COPYING NEWS README ChangeLog
+%license COPYING
+%doc AUTHORS README ChangeLog
 %{_libdir}/*.a
 %{_libdir}/*.la
 %{_libdir}/*.so
@@ -82,28 +85,30 @@ rm -rf %{buildroot}
 %{_includedir}/*
 %{_mandir}/man3/*
 
-%files tools
+%files -n libqcow-python2
 %defattr(644,root,root,755)
-%doc AUTHORS COPYING NEWS README
-%attr(755,root,root) %{_bindir}/qcowinfo
-%attr(755,root,root) %{_bindir}/qcowmount
-%{_mandir}/man1/*
-
-%files python
-%defattr(644,root,root,755)
-%doc AUTHORS COPYING NEWS README
+%license COPYING
+%doc AUTHORS README
 %{_libdir}/python2*/site-packages/*.a
 %{_libdir}/python2*/site-packages/*.la
 %{_libdir}/python2*/site-packages/*.so
 
-%files python3
+%files -n libqcow-python3
 %defattr(644,root,root,755)
-%doc AUTHORS COPYING NEWS README
+%license COPYING
+%doc AUTHORS README
 %{_libdir}/python3*/site-packages/*.a
 %{_libdir}/python3*/site-packages/*.la
 %{_libdir}/python3*/site-packages/*.so
 
+%files -n libqcow-tools
+%defattr(644,root,root,755)
+%license COPYING
+%doc AUTHORS README
+%attr(755,root,root) %{_bindir}/*
+%{_mandir}/man1/*
+
 %changelog
-* Thu Feb 23 2017 Joachim Metz <joachim.metz@gmail.com> 20170222-1
+* Sat Nov 17 2018 Joachim Metz <joachim.metz@gmail.com> 20181117-1
 - Auto-generated
 

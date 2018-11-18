@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2010-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -37,11 +37,11 @@
  * for local use of libqcow
  */
 #else
-#define LIBQCOW_VERSION						20170222
+#define LIBQCOW_VERSION						20181117
 
 /* The version string
  */
-#define LIBQCOW_VERSION_STRING					"20170222"
+#define LIBQCOW_VERSION_STRING					"20181117"
 
 /* The access flags definitions
  * bit 1        set to 1 for read access
