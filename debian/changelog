@@ -1,3 +1,17 @@
+libqcow (20181117-1) unstable; urgency=medium
+
+  [ Raphaël Hertzog ]
+  * Update team maintainer address to Debian Security Tools
+    <team+pkg-security@tracker.debian.org>
+  * Update Vcs-Git and Vcs-Browser for the move to salsa.debian.org
+
+  [ Hilko Bengen ]
+  * New upstream version 20181117
+  * Bump Standards-Version
+  * Remove unneeded dh --parallel argument
+
+ -- Hilko Bengen <bengen@debian.org>  Sun, 18 Nov 2018 12:32:51 +0100
+
 libqcow (20170222-3) unstable; urgency=medium
 
   * Fix syntax error in debian/control (Closes: #881653)
