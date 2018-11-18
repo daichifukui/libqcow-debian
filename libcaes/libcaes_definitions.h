@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2011-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -34,11 +34,11 @@
  * for local use of libcaes
  */
 #else
-#define LIBCAES_VERSION				20170110
+#define LIBCAES_VERSION				20180929
 
 /* The libcaes version string
  */
-#define LIBCAES_VERSION_STRING			"20170110"
+#define LIBCAES_VERSION_STRING			"20180929"
 
 /* The crypt modes
  */
@@ -48,12 +48,9 @@ enum LIBCAES_CRYPT_MODES
 	LIBCAES_CRYPT_MODE_ENCRYPT		= 1
 };
 
-#endif
+#endif /* !defined( HAVE_LOCAL_LIBCAES ) */
 
-#if defined( WINAPI ) && ( WINVER >= 0x0600 )
-#define LIBCAES_HAVE_AES_SUPPORT
-
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
 #define LIBCAES_HAVE_AES_SUPPORT
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
@@ -61,15 +58,7 @@ enum LIBCAES_CRYPT_MODES
 
 #endif
 
-#if defined( WINAPI )
-
-#if !defined( PROV_RSA_AES )
-#define PROV_RSA_AES				24
-#endif
-
-#endif /* defined( WINAPI ) */
-
 #define LIBCAES_UNFOLLED_LOOPS
 
-#endif
+#endif /* !defined( LIBCAES_INTERNAL_DEFINITIONS_H ) */
 

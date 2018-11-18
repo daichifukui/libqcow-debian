@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2011-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -28,17 +28,13 @@
  */
 #if !defined( HAVE_LOCAL_LIBCAES )
 
-/* If libtool DLL support is enabled set LIBCAES_DLL_EXPORT
- * before including libcaes/extern.h
- */
-#if defined( _WIN32 ) && defined( DLL_EXPORT )
-#define LIBCAES_DLL_EXPORT
-#endif
-
 #include <libcaes/extern.h>
 
+#define LIBCAES_EXTERN_VARIABLE	LIBCAES_EXTERN
+
 #else
-#define LIBCAES_EXTERN	/* extern */
+#define LIBCAES_EXTERN		/* extern */
+#define LIBCAES_EXTERN_VARIABLE	extern
 
 #endif /* !defined( HAVE_LOCAL_LIBCAES ) */
 

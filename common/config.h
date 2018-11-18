@@ -19,6 +19,9 @@
 /* Define to 1 if you have the `chdir' function. */
 #define HAVE_CHDIR 1
 
+/* Define to 1 if you have the `clock_gettime' function. */
+#define HAVE_CLOCK_GETTIME 1
+
 /* Define to 1 if you have the `close' function. */
 #define HAVE_CLOSE 1
 
@@ -48,6 +51,12 @@
 
 /* Define to 1 if you have the <errno.h> header file. */
 #define HAVE_ERRNO_H 1
+
+/* Define to 1 if you have the `EVP_CIPHER_CTX_cleanup' function". */
+/* #undef HAVE_EVP_CIPHER_CTX_CLEANUP */
+
+/* Define to 1 if you have the `EVP_CIPHER_CTX_init' function". */
+/* #undef HAVE_EVP_CIPHER_CTX_INIT */
 
 /* Define to 1 if you have the `fclose' function. */
 #define HAVE_FCLOSE 1
@@ -307,6 +316,9 @@
 /* Define to 1 if you have the mkdir function with a second mode argument. */
 #define HAVE_MKDIR_MODE 1
 
+/* Define to 1 if you have the `mkstemp' function. */
+#define HAVE_MKSTEMP 1
+
 /* Define to 1 if multi thread support should be used. */
 #define HAVE_MULTI_THREAD_SUPPORT 1
 
@@ -342,15 +354,6 @@
 
 /* Define to 1 if you have the <pthread.h> header file. */
 #define HAVE_PTHREAD_H 1
-
-/* Define to 1 if you have Python */
-/* #undef HAVE_PYTHON */
-
-/* Define to 1 if you have Python 2 */
-/* #undef HAVE_PYTHON2 */
-
-/* Define to 1 if you have Python 3 */
-/* #undef HAVE_PYTHON3 */
 
 /* Define to 1 if you have the <Python.h> header file. */
 /* #undef HAVE_PYTHON_H */
@@ -517,9 +520,6 @@
 /* Define to 1 if wide character type should be used. */
 /* #undef HAVE_WIDE_CHARACTER_TYPE */
 
-/* Define to 1 if you have the <wincrypt.h> header file. */
-/* #undef HAVE_WINCRYPT_H */
-
 /* Define to 1 if you have the <windows.h> header file. */
 /* #undef HAVE_WINDOWS_H */
 
@@ -564,7 +564,7 @@
 #define PACKAGE_NAME "libqcow"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "libqcow 20170222"
+#define PACKAGE_STRING "libqcow 20181117"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "libqcow"
@@ -573,10 +573,13 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "20170222"
+#define PACKAGE_VERSION "20181117"
 
 /* The size of `int', as computed by sizeof. */
 #define SIZEOF_INT 4
+
+/* The size of `long', as computed by sizeof. */
+#define SIZEOF_LONG 8
 
 /* The size of `off_t', as computed by sizeof. */
 #define SIZEOF_OFF_T 8
@@ -600,7 +603,7 @@
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "20170222"
+#define VERSION "20181117"
 
 /* Enable large inode numbers on Mac OS X 10.5.  */
 #ifndef _DARWIN_USE_64_BIT_INODE

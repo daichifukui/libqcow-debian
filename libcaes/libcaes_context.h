@@ -1,7 +1,7 @@
 /*
  * AES de/encryption context functions
  *
- * Copyright (C) 2011-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -25,15 +25,11 @@
 #include <common.h>
 #include <types.h>
 
-#if defined( WINAPI )
-#include <wincrypt.h>
-
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
 #include <openssl/aes.h>
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
 #include <openssl/evp.h>
-
 #endif
 
 #include "libcaes_extern.h"
@@ -48,24 +44,19 @@ typedef struct libcaes_internal_context libcaes_internal_context_t;
 
 struct libcaes_internal_context
 {
-#if defined( WINAPI ) && ( WINVER >= 0x0600 )
-	/* The crypto provider handle
-	 */
-	HCRYPTPROV crypt_provider;
-
-	/* The crypto key handle
-	 */
-        HCRYPTKEY key;
-
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
 	/* The AES key
 	 */
         AES_KEY key;
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
-	/* The EVP context
+	/* The EVP cipher context
 	 */
-	EVP_CIPHER_CTX evp_context;
+#if defined( HAVE_EVP_CIPHER_CTX_INIT )
+	EVP_CIPHER_CTX internal_evp_cipher_context;
+#endif
+
+	EVP_CIPHER_CTX *evp_cipher_context;
 
 	/* The key
 	 */
@@ -88,7 +79,7 @@ struct libcaes_internal_context
 	 */
 	uint32_t round_keys_data[ 68 ];
 
-#endif
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) */
 };
 
 LIBCAES_EXTERN \

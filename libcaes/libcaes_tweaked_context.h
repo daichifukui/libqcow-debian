@@ -1,7 +1,7 @@
 /*
  * AES tweaked de/encryption context functions
  *
- * Copyright (C) 2011-2017, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2018, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -62,8 +62,8 @@ int libcaes_tweaked_context_set_keys(
      int mode,
      const uint8_t *key,
      size_t key_bit_size,
-     const uint8_t *tweaked_key,
-     size_t tweaked_key_bit_size,
+     const uint8_t *tweak_key,
+     size_t tweak_key_bit_size,
      libcerror_error_t **error );
 
 LIBCAES_EXTERN \
