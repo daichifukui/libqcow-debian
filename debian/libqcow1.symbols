@@ -45,6 +45,7 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_file_get_media_size@Base 20150105
  libqcow_file_get_offset@Base 20150105
  libqcow_file_initialize@Base 20150105
+ libqcow_file_is_locked@Base 20181227
  libqcow_file_open@Base 20150105
  libqcow_file_open_file_io_handle@Base 20150105
  libqcow_file_read_buffer@Base 20150105
