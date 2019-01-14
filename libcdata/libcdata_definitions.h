@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCDATA_VERSION				20180724
+#define LIBCDATA_VERSION				20181216
 
 /* The libcdata version string
  */
-#define LIBCDATA_VERSION_STRING				"20180724"
+#define LIBCDATA_VERSION_STRING				"20181216"
 
 /* The comparison function definitions
  */
