@@ -564,7 +564,7 @@
 #define PACKAGE_NAME "libqcow"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "libqcow 20181117"
+#define PACKAGE_STRING "libqcow 20181227"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "libqcow"
@@ -573,7 +573,7 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "20181117"
+#define PACKAGE_VERSION "20181227"
 
 /* The size of `int', as computed by sizeof. */
 #define SIZEOF_INT 4
@@ -603,7 +603,7 @@
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "20181117"
+#define VERSION "20181227"
 
 /* Enable large inode numbers on Mac OS X 10.5.  */
 #ifndef _DARWIN_USE_64_BIT_INODE

@@ -128,9 +128,11 @@ AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
 am__v_lt_1 = 
-am_qcowmount_OBJECTS = mount_handle.$(OBJEXT) qcowmount.$(OBJEXT) \
-	qcowtools_getopt.$(OBJEXT) qcowtools_output.$(OBJEXT) \
-	qcowtools_signal.$(OBJEXT)
+am_qcowmount_OBJECTS = mount_dokan.$(OBJEXT) \
+	mount_file_entry.$(OBJEXT) mount_file_system.$(OBJEXT) \
+	mount_fuse.$(OBJEXT) mount_handle.$(OBJEXT) \
+	qcowmount.$(OBJEXT) qcowtools_getopt.$(OBJEXT) \
+	qcowtools_output.$(OBJEXT) qcowtools_signal.$(OBJEXT)
 qcowmount_OBJECTS = $(am_qcowmount_OBJECTS)
 qcowmount_DEPENDENCIES = ../libqcow/libqcow.la
 AM_V_P = $(am__v_P_@AM_V@)
@@ -149,6 +151,8 @@ DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)/common
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/info_handle.Po \
+	./$(DEPDIR)/mount_dokan.Po ./$(DEPDIR)/mount_file_entry.Po \
+	./$(DEPDIR)/mount_file_system.Po ./$(DEPDIR)/mount_fuse.Po \
 	./$(DEPDIR)/mount_handle.Po ./$(DEPDIR)/qcowinfo.Po \
 	./$(DEPDIR)/qcowmount.Po ./$(DEPDIR)/qcowtools_getopt.Po \
 	./$(DEPDIR)/qcowtools_output.Po \
@@ -583,6 +587,10 @@ qcowinfo_LDADD = \
 	@LIBINTL@
 
 qcowmount_SOURCES = \
+	mount_dokan.c mount_dokan.h \
+	mount_file_entry.c mount_file_entry.h \
+	mount_file_system.c mount_file_system.h \
+	mount_fuse.c mount_fuse.h \
 	mount_handle.c mount_handle.h \
 	qcowmount.c \
 	qcowtools_getopt.c qcowtools_getopt.h \
@@ -710,6 +718,10 @@ distclean-compile:
 	-rm -f *.tab.c
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/info_handle.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_dokan.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_file_entry.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_file_system.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_fuse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mount_handle.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/qcowinfo.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/qcowmount.Po@am__quote@ # am--include-marker
@@ -922,6 +934,10 @@ installcheck-am:
 
 maintainer-clean: maintainer-clean-am
 		-rm -f ./$(DEPDIR)/info_handle.Po
+	-rm -f ./$(DEPDIR)/mount_dokan.Po
+	-rm -f ./$(DEPDIR)/mount_file_entry.Po
+	-rm -f ./$(DEPDIR)/mount_file_system.Po
+	-rm -f ./$(DEPDIR)/mount_fuse.Po
 	-rm -f ./$(DEPDIR)/mount_handle.Po
 	-rm -f ./$(DEPDIR)/qcowinfo.Po
 	-rm -f ./$(DEPDIR)/qcowmount.Po

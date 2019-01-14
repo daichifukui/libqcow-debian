@@ -26,7 +26,8 @@
 #include <file_stream.h>
 #include <types.h>
 
-#include "qcowtools_libcdata.h"
+#include "mount_file_entry.h"
+#include "mount_file_system.h"
 #include "qcowtools_libcerror.h"
 #include "qcowtools_libqcow.h"
 
@@ -38,25 +39,17 @@ typedef struct mount_handle mount_handle_t;
 
 struct mount_handle
 {
-	/* The basename
+	/* The file system
 	 */
-	system_character_t *basename;
-
-	/* The basename size
-	 */
-	size_t basename_size;
-
-	/* The images array
-	 */
-	libcdata_array_t *images_array;
+	mount_file_system_t *file_system;
 
 	/* The key data
 	 */
-	uint8_t key_data[ 16 ];
+	uint8_t key_data[ 64 ];
 
-	/* Value to indicate the key data is set
+	/* The key size
 	 */
-	uint8_t key_data_is_set;
+	uint8_t key_size;
 
 	/* The password
 	 */
@@ -65,6 +58,10 @@ struct mount_handle
 	/* The password length
 	 */
 	size_t password_length;
+
+	/* Value to indicate the mount handle is locked
+	 */
+	int is_locked;
 
 	/* The notification output stream
 	 */
@@ -93,6 +90,12 @@ int mount_handle_set_password(
      const system_character_t *string,
      libcerror_error_t **error );
 
+int mount_handle_set_path_prefix(
+     mount_handle_t *mount_handle,
+     const system_character_t *path_prefix,
+     size_t path_prefix_size,
+     libcerror_error_t **error );
+
 int mount_handle_open(
      mount_handle_t *mount_handle,
      const system_character_t *filename,
@@ -102,35 +105,14 @@ int mount_handle_close(
      mount_handle_t *mount_handle,
      libcerror_error_t **error );
 
-ssize_t mount_handle_read_buffer(
-         mount_handle_t *mount_handle,
-         int image_index,
-         uint8_t *buffer,
-         size_t size,
-         libcerror_error_t **error );
-
-off64_t mount_handle_seek_offset(
-         mount_handle_t *mount_handle,
-         int image_index,
-         off64_t offset,
-         int whence,
-         libcerror_error_t **error );
-
-int mount_handle_get_media_size(
+int mount_handle_is_locked(
      mount_handle_t *mount_handle,
-     int image_index,
-     size64_t *size,
      libcerror_error_t **error );
 
-int mount_handle_get_number_of_images(
+int mount_handle_get_file_entry_by_path(
      mount_handle_t *mount_handle,
-     int *number_of_images,
-     libcerror_error_t **error );
-
-int mount_handle_set_basename(
-     mount_handle_t *mount_handle,
-     const system_character_t *basename,
-     size_t basename_size,
+     const system_character_t *path,
+     mount_file_entry_t **file_entry,
      libcerror_error_t **error );
 
 #if defined( __cplusplus )

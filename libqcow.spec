@@ -1,5 +1,5 @@
 Name: libqcow
-Version: 20181117
+Version: 20181227
 Release: 1
 Summary: Library to access the QEMU Copy-On-Write (QCOW) image format
 Group: System Environment/Libraries
@@ -109,6 +109,6 @@ rm -rf %{buildroot}
 %{_mandir}/man1/*
 
 %changelog
-* Sat Nov 17 2018 Joachim Metz <joachim.metz@gmail.com> 20181117-1
+* Thu Dec 27 2018 Joachim Metz <joachim.metz@gmail.com> 20181227-1
 - Auto-generated
 
