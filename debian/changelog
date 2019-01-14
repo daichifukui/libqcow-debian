@@ -1,3 +1,14 @@
+libqcow (20181227-1) unstable; urgency=medium
+
+  * New upstream version 20181227
+  * Bump Debhelper compat level
+  * Replace dh_install --fail-missing
+  * Bump Standards-Version
+  * Enable hardening rules
+  * Update symbols
+
+ -- Hilko Bengen <bengen@debian.org>  Mon, 14 Jan 2019 02:17:58 +0100
+
 libqcow (20181117-1) unstable; urgency=medium
 
   [ Raphaël Hertzog ]
