@@ -6,7 +6,7 @@ Build-Depends: debhelper (>= 11),
  dh-python,
  pkg-config,
  libbfio-dev, zlib1g-dev, libfuse-dev,
- python-dev, python3-dev,
+ python3-dev,
 Standards-Version: 4.3.0
 Section: libs
 Homepage: https://github.com/libyal/libqcow
@@ -46,15 +46,6 @@ Description: QEMU Copy-On-Write image format access library -- Utilities
  .
  This package contains tools to access data stored in QCOW files:
  qcowinfo, qcowmount.
-
-Package: python-libqcow
-Section: python
-Architecture: any
-Depends: libqcow1 (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends}, ${python:Depends}
-Description: QEMU Copy-On-Write image format access library -- Python 2 bindings
- libqcow is a library to access the QEMU Copy-On-Write (QCOW) image format.
- .
- This package contains Python 2 bindings for libqcow.
 
 Package: python3-libqcow
 Section: python
