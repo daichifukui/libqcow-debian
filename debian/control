@@ -50,6 +50,7 @@ Package: python3-libqcow
 Section: python
 Architecture: any
 Depends: libqcow1 (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends}, ${python3:Depends}
+Multi-Arch: same
 Description: QEMU Copy-On-Write image format access library -- Python 3 bindings
  libqcow is a library to access the QEMU Copy-On-Write (QCOW) image format.
  .
