@@ -4,6 +4,12 @@
    language is requested. */
 #undef ENABLE_NLS
 
+/* Define to 1 if you have the `AES_cbc_encrypt' function". */
+#undef HAVE_AES_CBC_ENCRYPT
+
+/* Define to 1 if you have the `AES_ecb_encrypt' function". */
+#undef HAVE_AES_ECB_ENCRYPT
+
 /* Define to 1 if you have the `bindtextdomain' function. */
 #undef HAVE_BINDTEXTDOMAIN
 
@@ -56,6 +62,18 @@
 
 /* Define to 1 if you have the `EVP_CIPHER_CTX_init' function". */
 #undef HAVE_EVP_CIPHER_CTX_INIT
+
+/* Define to 1 if you have the `EVP_aes_128_cbc', `EVP_aes_192_cbc' and
+   `EVP_aes_256_cbc' functions". */
+#undef HAVE_EVP_CRYPTO_AES_CBC
+
+/* Define to 1 if you have the `EVP_aes_128_ecb', `EVP_aes_192_ecb' and
+   `EVP_aes_256_ecb' functions". */
+#undef HAVE_EVP_CRYPTO_AES_ECB
+
+/* Define to 1 if you have the `EVP_aes_128_xts' and `EVP_aes_256_xts'
+   functions". */
+#undef HAVE_EVP_CRYPTO_AES_XTS
 
 /* Define to 1 if you have the `fclose' function. */
 #undef HAVE_FCLOSE
@@ -120,7 +138,7 @@
 /* Define if the GNU gettext() function is already present or preinstalled. */
 #undef HAVE_GETTEXT
 
-/* Define to 1 if dlsym funtion is available in GNU dl. */
+/* Define to 1 if dlsym function is available in GNU dl. */
 #undef HAVE_GNU_DL_DLSYM
 
 /* Define if you have the iconv() function and it works. */
@@ -363,6 +381,9 @@
 /* Define to 1 if you have the `realloc' function. */
 #undef HAVE_REALLOC
 
+/* Define to 1 if you have the `setenv' function. */
+#undef HAVE_SETENV
+
 /* Define to 1 if you have the `setlocale' function. */
 #undef HAVE_SETLOCALE
 
@@ -461,6 +482,9 @@
 
 /* Define to 1 if you have the `towlower' function. */
 #undef HAVE_TOWLOWER
+
+/* Define to 1 if you have the `tzset' function. */
+#undef HAVE_TZSET
 
 /* Define to 1 if you have the <unistd.h> header file. */
 #undef HAVE_UNISTD_H

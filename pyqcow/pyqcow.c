@@ -1,22 +1,22 @@
 /*
  * Python bindings module for libqcow (pyqcow)
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -32,17 +32,20 @@
 #include "pyqcow_error.h"
 #include "pyqcow_file.h"
 #include "pyqcow_file_object_io_handle.h"
+#include "pyqcow_libbfio.h"
 #include "pyqcow_libcerror.h"
 #include "pyqcow_libqcow.h"
 #include "pyqcow_python.h"
 #include "pyqcow_unused.h"
 
 #if !defined( LIBQCOW_HAVE_BFIO )
+
 LIBQCOW_EXTERN \
 int libqcow_check_file_signature_file_io_handle(
      libbfio_handle_t *file_io_handle,
      libqcow_error_t **error );
-#endif
+
+#endif /* !defined( LIBQCOW_HAVE_BFIO ) */
 
 /* The pyqcow module methods
  */
@@ -64,19 +67,19 @@ PyMethodDef pyqcow_module_methods[] = {
 	{ "check_file_signature_file_object",
 	  (PyCFunction) pyqcow_check_file_signature_file_object,
 	  METH_VARARGS | METH_KEYWORDS,
-	  "check_file_signature(file_object) -> Boolean\n"
+	  "check_file_signature_file_object(file_object) -> Boolean\n"
 	  "\n"
 	  "Checks if a file has a QEMU Copy-On-Write (QCOW) image file signature using a file-like object." },
 
 	{ "open",
-	  (PyCFunction) pyqcow_file_new_open,
+	  (PyCFunction) pyqcow_open_new_file,
 	  METH_VARARGS | METH_KEYWORDS,
 	  "open(filename, mode='r') -> Object\n"
 	  "\n"
 	  "Opens a file." },
 
 	{ "open_file_object",
-	  (PyCFunction) pyqcow_file_new_open_file_object,
+	  (PyCFunction) pyqcow_open_new_file_with_file_object,
 	  METH_VARARGS | METH_KEYWORDS,
 	  "open_file_object(file_object, mode='r') -> Object\n"
 	  "\n"
@@ -119,7 +122,7 @@ PyObject *pyqcow_get_version(
 	         errors ) );
 }
 
-/* Checks if the file has a QEMU Copy-On-Write (QCOW) image file signature
+/* Checks if a file has a QEMU Copy-On-Write (QCOW) image file signature
  * Returns a Python object if successful or NULL on error
  */
 PyObject *pyqcow_check_file_signature(
@@ -127,12 +130,12 @@ PyObject *pyqcow_check_file_signature(
            PyObject *arguments,
            PyObject *keywords )
 {
-	PyObject *string_object      = NULL;
-	libcerror_error_t *error     = NULL;
-	static char *function        = "pyqcow_check_file_signature";
-	static char *keyword_list[]  = { "filename", NULL };
-	const char *filename_narrow  = NULL;
-	int result                   = 0;
+	PyObject *string_object     = NULL;
+	libcerror_error_t *error    = NULL;
+	const char *filename_narrow = NULL;
+	static char *function       = "pyqcow_check_file_signature";
+	static char *keyword_list[] = { "filename", NULL };
+	int result                  = 0;
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	const wchar_t *filename_wide = NULL;
@@ -150,7 +153,7 @@ PyObject *pyqcow_check_file_signature(
 	if( PyArg_ParseTupleAndKeywords(
 	     arguments,
 	     keywords,
-	     "|O",
+	     "O|",
 	     keyword_list,
 	     &string_object ) == 0 )
 	{
@@ -165,8 +168,8 @@ PyObject *pyqcow_check_file_signature(
 	if( result == -1 )
 	{
 		pyqcow_error_fetch_and_raise(
-	         PyExc_RuntimeError,
-		 "%s: unable to determine if string object is of type unicode.",
+		 PyExc_RuntimeError,
+		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
 		return( NULL );
@@ -193,17 +196,17 @@ PyObject *pyqcow_check_file_signature(
 		{
 			pyqcow_error_fetch_and_raise(
 			 PyExc_RuntimeError,
-			 "%s: unable to convert unicode string to UTF-8.",
+			 "%s: unable to convert Unicode string to UTF-8.",
 			 function );
 
 			return( NULL );
 		}
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
@@ -215,7 +218,9 @@ PyObject *pyqcow_check_file_signature(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result == -1 )
 		{
 			pyqcow_error_raise(
@@ -245,17 +250,17 @@ PyObject *pyqcow_check_file_signature(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pyqcow_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -267,10 +272,10 @@ PyObject *pyqcow_check_file_signature(
 
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   string_object );
+		                   string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   string_object );
+		                   string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
@@ -313,7 +318,7 @@ PyObject *pyqcow_check_file_signature(
 	return( NULL );
 }
 
-/* Checks if the file has a QEMU Copy-On-Write (QCOW) image file signature using a file-like object
+/* Checks if a file has a QEMU Copy-On-Write (QCOW) image file signature using a file-like object
  * Returns a Python object if successful or NULL on error
  */
 PyObject *pyqcow_check_file_signature_file_object(
@@ -321,9 +326,9 @@ PyObject *pyqcow_check_file_signature_file_object(
            PyObject *arguments,
            PyObject *keywords )
 {
-	libcerror_error_t *error         = NULL;
-	libbfio_handle_t *file_io_handle = NULL;
 	PyObject *file_object            = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
 	static char *function            = "pyqcow_check_file_signature_file_object";
 	static char *keyword_list[]      = { "file_object", NULL };
 	int result                       = 0;
@@ -333,7 +338,7 @@ PyObject *pyqcow_check_file_signature_file_object(
 	if( PyArg_ParseTupleAndKeywords(
 	     arguments,
 	     keywords,
-	     "|O",
+	     "O|",
 	     keyword_list,
 	     &file_object ) == 0 )
 	{
@@ -413,6 +418,108 @@ on_error:
 	return( NULL );
 }
 
+/* Creates a new file object and opens it
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyqcow_open_new_file(
+           PyObject *self PYQCOW_ATTRIBUTE_UNUSED,
+           PyObject *arguments,
+           PyObject *keywords )
+{
+	pyqcow_file_t *pyqcow_file = NULL;
+	static char *function      = "pyqcow_open_new_file";
+
+	PYQCOW_UNREFERENCED_PARAMETER( self )
+
+	/* PyObject_New does not invoke tp_init
+	 */
+	pyqcow_file = PyObject_New(
+	               struct pyqcow_file,
+	               &pyqcow_file_type_object );
+
+	if( pyqcow_file == NULL )
+	{
+		PyErr_Format(
+		 PyExc_MemoryError,
+		 "%s: unable to create file.",
+		 function );
+
+		goto on_error;
+	}
+	if( pyqcow_file_init(
+	     pyqcow_file ) != 0 )
+	{
+		goto on_error;
+	}
+	if( pyqcow_file_open(
+	     pyqcow_file,
+	     arguments,
+	     keywords ) == NULL )
+	{
+		goto on_error;
+	}
+	return( (PyObject *) pyqcow_file );
+
+on_error:
+	if( pyqcow_file != NULL )
+	{
+		Py_DecRef(
+		 (PyObject *) pyqcow_file );
+	}
+	return( NULL );
+}
+
+/* Creates a new file object and opens it using a file-like object
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyqcow_open_new_file_with_file_object(
+           PyObject *self PYQCOW_ATTRIBUTE_UNUSED,
+           PyObject *arguments,
+           PyObject *keywords )
+{
+	pyqcow_file_t *pyqcow_file = NULL;
+	static char *function      = "pyqcow_open_new_file_with_file_object";
+
+	PYQCOW_UNREFERENCED_PARAMETER( self )
+
+	/* PyObject_New does not invoke tp_init
+	 */
+	pyqcow_file = PyObject_New(
+	               struct pyqcow_file,
+	               &pyqcow_file_type_object );
+
+	if( pyqcow_file == NULL )
+	{
+		PyErr_Format(
+		 PyExc_MemoryError,
+		 "%s: unable to create file.",
+		 function );
+
+		goto on_error;
+	}
+	if( pyqcow_file_init(
+	     pyqcow_file ) != 0 )
+	{
+		goto on_error;
+	}
+	if( pyqcow_file_open_file_object(
+	     pyqcow_file,
+	     arguments,
+	     keywords ) == NULL )
+	{
+		goto on_error;
+	}
+	return( (PyObject *) pyqcow_file );
+
+on_error:
+	if( pyqcow_file != NULL )
+	{
+		Py_DecRef(
+		 (PyObject *) pyqcow_file );
+	}
+	return( NULL );
+}
+
 #if PY_MAJOR_VERSION >= 3
 
 /* The pyqcow module definition
@@ -450,10 +557,8 @@ PyMODINIT_FUNC initpyqcow(
                 void )
 #endif
 {
-	PyObject *module                           = NULL;
-	PyTypeObject *encryption_types_type_object = NULL;
-	PyTypeObject *file_type_object             = NULL;
-	PyGILState_STATE gil_state                 = 0;
+	PyObject *module           = NULL;
+	PyGILState_STATE gil_state = 0;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	libqcow_notify_set_stream(
@@ -484,30 +589,12 @@ PyMODINIT_FUNC initpyqcow(
 		return;
 #endif
 	}
+#if PY_VERSION_HEX < 0x03070000
 	PyEval_InitThreads();
-
+#endif
 	gil_state = PyGILState_Ensure();
 
-	/* Setup the file type object
-	 */
-	pyqcow_file_type_object.tp_new = PyType_GenericNew;
-
-	if( PyType_Ready(
-	     &pyqcow_file_type_object ) < 0 )
-	{
-		goto on_error;
-	}
-	Py_IncRef(
-	 (PyObject *) &pyqcow_file_type_object );
-
-	file_type_object = &pyqcow_file_type_object;
-
-	PyModule_AddObject(
-	 module,
-	 "file",
-	 (PyObject *) file_type_object );
-
-	/* Setup the encryption types type object
+	/* Setup the encryption_types type object
 	 */
 	pyqcow_encryption_types_type_object.tp_new = PyType_GenericNew;
 
@@ -524,12 +611,27 @@ PyMODINIT_FUNC initpyqcow(
 	Py_IncRef(
 	 (PyObject *) &pyqcow_encryption_types_type_object );
 
-	encryption_types_type_object = &pyqcow_encryption_types_type_object;
-
 	PyModule_AddObject(
 	 module,
 	 "encryption_types",
-	 (PyObject *) encryption_types_type_object );
+	 (PyObject *) &pyqcow_encryption_types_type_object );
+
+	/* Setup the file type object
+	 */
+	pyqcow_file_type_object.tp_new = PyType_GenericNew;
+
+	if( PyType_Ready(
+	     &pyqcow_file_type_object ) < 0 )
+	{
+		goto on_error;
+	}
+	Py_IncRef(
+	 (PyObject *) &pyqcow_file_type_object );
+
+	PyModule_AddObject(
+	 module,
+	 "file",
+	 (PyObject *) &pyqcow_file_type_object );
 
 	PyGILState_Release(
 	 gil_state );

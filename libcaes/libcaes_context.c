@@ -1,22 +1,22 @@
 /*
  * AES de/encryption context functions
  *
- * Copyright (C) 2011-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -262,6 +262,12 @@ int libcaes_context_initialize(
 	libcaes_internal_context_t *internal_context = NULL;
 	static char *function                        = "libcaes_context_initialize";
 
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
+	char error_string[ 256 ];
+
+	unsigned long error_code                     = 0;
+#endif
+
 	if( context == NULL )
 	{
 		libcerror_error_set(
@@ -312,10 +318,10 @@ int libcaes_context_initialize(
 
 		goto on_error;
 	}
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 	/* No additional initialization necessary */
 
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 #if defined( HAVE_EVP_CIPHER_CTX_INIT )
 	EVP_CIPHER_CTX_init(
 	 &( internal_context->internal_evp_cipher_context ) );
@@ -326,12 +332,20 @@ int libcaes_context_initialize(
 
 	if( internal_context->evp_cipher_context == NULL )
 	{
+		error_code = ERR_get_error();
+
+		ERR_error_string_n(
+		 error_code,
+		 error_string,
+		 256 );
+
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to create EVP cipher context.",
-		 function );
+		 "%s: unable to create EVP cipher context with error: %s.",
+		 function,
+		 error_string );
 
 		goto on_error;
 	}
@@ -341,12 +355,20 @@ int libcaes_context_initialize(
 	     internal_context->evp_cipher_context,
 	     1 ) != 1 )
 	{
+		error_code = ERR_get_error();
+
+		ERR_error_string_n(
+		 error_code,
+		 error_string,
+		 256 );
+
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to set padding in context.",
-		 function );
+		 "%s: unable to set padding in context with error: %s.",
+		 function,
+		 error_string );
 
 #if defined( HAVE_EVP_CIPHER_CTX_CLEANUP )
 		EVP_CIPHER_CTX_cleanup(
@@ -378,7 +400,7 @@ int libcaes_context_initialize(
 		}
 		libcaes_tables_initialized = 1;
 	}
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	*context = (libcaes_context_t *) internal_context;
 
@@ -402,6 +424,13 @@ int libcaes_context_free(
 {
 	libcaes_internal_context_t *internal_context = NULL;
 	static char *function                        = "libcaes_context_free";
+	int result                                   = 1;
+
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_EVP_CIPHER_CTX_CLEANUP )
+	char error_string[ 256 ];
+
+	unsigned long error_code                     = 0;
+#endif
 
 	if( context == NULL )
 	{
@@ -419,20 +448,30 @@ int libcaes_context_free(
 		internal_context = (libcaes_internal_context_t *) *context;
 		*context         = NULL;
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 		/* No additional clean up necessary */
 
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 #if defined( HAVE_EVP_CIPHER_CTX_CLEANUP )
 		if( EVP_CIPHER_CTX_cleanup(
 		     &( internal_context->internal_evp_cipher_context ) ) != 1 )
 		{
+			error_code = ERR_get_error();
+
+			ERR_error_string_n(
+			 error_code,
+			 error_string,
+			 256 );
+
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-			 "%s: unable to clean up EVP cipher context.",
-			 function );
+			 "%s: unable to clean up EVP cipher context with error: %s.",
+			 function,
+			 error_string );
+
+			result = -1;
 		}
 		/* Make sure the error state is removed otherwise OpenSSL will leak memory
 		 */
@@ -447,11 +486,13 @@ int libcaes_context_free(
 		internal_context->evp_cipher_context = NULL;
 #else
 		/* No additional clean up necessary */
-#endif
+
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
+
 		memory_free(
 		 internal_context );
 	}
-	return( 1 );
+	return( result );
 }
 
 /* Sets the key
@@ -505,7 +546,7 @@ int libcaes_context_set_key(
 
 		return( -1 );
 	}
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 	if( mode == LIBCAES_CRYPT_MODE_ENCRYPT )
 	{
 		if( AES_set_encrypt_key(
@@ -541,7 +582,7 @@ int libcaes_context_set_key(
 		}
 	}
 
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 	if( key == NULL )
 	{
 		libcerror_error_set(
@@ -606,7 +647,7 @@ int libcaes_context_set_key(
 			return( -1 );
 		}
 	}
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 
 	return( 1 );
 }
@@ -1161,7 +1202,7 @@ int libcaes_internal_context_set_encryption_key(
 
 #endif /* !defined( LIBCAES_HAVE_AES_SUPPORT ) */
 
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_CBC_ENCRYPT )
 
 /* De- or encrypts a block of data using AES-CBC (Cipher Block Chaining) using OpenSSL
  * The size must be a multitude of the AES block size (16 byte)
@@ -1348,7 +1389,7 @@ int libcaes_crypt_cbc(
 	return( 1 );
 }
 
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_CBC )
 
 /* De- or encrypts a block of data using AES-CBC (Cipher Block Chaining) using OpenSSL EVP
  * The size must be a multitude of the AES block size (16 byte)
@@ -1366,10 +1407,12 @@ int libcaes_crypt_cbc(
      libcerror_error_t **error )
 {
 	uint8_t block_data[ EVP_MAX_BLOCK_LENGTH ];
+	char error_string[ 256 ];
 
 	const EVP_CIPHER *cipher                     = NULL;
 	libcaes_internal_context_t *internal_context = NULL;
 	static char *function                        = "libcaes_crypt_cbc";
+	unsigned long error_code                     = 0;
 	int safe_output_data_size                    = 0;
 
 	if( context == NULL )
@@ -1521,12 +1564,20 @@ int libcaes_crypt_cbc(
 	     (unsigned char *) initialization_vector,
 	     mode ) != 1 )
 	{
+		error_code = ERR_get_error();
+
+		ERR_error_string_n(
+		 error_code,
+		 error_string,
+		 256 );
+
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to initialize cipher.",
-		 function );
+		 "%s: unable to initialize cipher with error: %s.",
+		 function,
+		 error_string );
 
 		return( -1 );
 	}
@@ -1537,12 +1588,20 @@ int libcaes_crypt_cbc(
 	     (unsigned char *) input_data,
 	     input_data_size ) != 1 )
 	{
+		error_code = ERR_get_error();
+
+		ERR_error_string_n(
+		 error_code,
+		 error_string,
+		 256 );
+
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to update cipher.",
-		 function );
+		 "%s: unable to update cipher with error: %s.",
+		 function,
+		 error_string );
 
 		return( -1 );
 	}
@@ -1649,6 +1708,17 @@ int libcaes_crypt_cbc(
 
 		return( -1 );
 	}
+	if( input_data_size < 16 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid input data size value too small.",
+		 function );
+
+		return( -1 );
+	}
 	/* Check if the input data size is a multitude of 16-byte
 	 */
 	if( ( input_data_size & (size_t) 0x0f ) != 0 )
@@ -1709,7 +1779,8 @@ int libcaes_crypt_cbc(
 
 		goto on_error;
 	}
-	if( mode == LIBCAES_CRYPT_MODE_ENCRYPT )
+	if( ( mode == LIBCAES_CRYPT_MODE_ENCRYPT )
+	 && ( output_data != input_data ) )
 	{
 		if( memory_copy(
 		     output_data,
@@ -1726,7 +1797,7 @@ int libcaes_crypt_cbc(
 			goto on_error;
 		}
 	}
-	while( data_offset < input_data_size )
+	while( data_offset <= ( input_data_size - 16 ) )
 	{
 		if( mode == LIBCAES_CRYPT_MODE_ENCRYPT )
 		{
@@ -1759,7 +1830,7 @@ int libcaes_crypt_cbc(
 
 			if( libcaes_crypt_ecb(
 			     context,
-			     mode,
+			     LIBCAES_CRYPT_MODE_ENCRYPT,
 			     &( output_data[ data_offset ] ),
 			     16,
 			     &( output_data[ data_offset ] ),
@@ -1794,7 +1865,7 @@ int libcaes_crypt_cbc(
 		{
 			if( libcaes_crypt_ecb(
 			     context,
-			     mode,
+			     LIBCAES_CRYPT_MODE_DECRYPT,
 			     &( input_data[ data_offset ] ),
 			     16,
 			     &( output_data[ data_offset ] ),
@@ -1879,7 +1950,7 @@ on_error:
 	return( -1 );
 }
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_CBC_ENCRYPT ) */
 
 /* De- or encrypts a block of data using AES-CCM (Counter with CBC-MAC)
  * Note that the key must be set in encryption mode (LIBCAES_CRYPT_MODE_ENCRYPT) for both de- and encryption.
@@ -1971,6 +2042,17 @@ int libcaes_crypt_ccm(
 
 		return( -1 );
 	}
+	if( input_data_size < 16 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid input data size value too small.",
+		 function );
+
+		return( -1 );
+	}
 	if( output_data == NULL )
 	{
 		libcerror_error_set(
@@ -2042,7 +2124,7 @@ int libcaes_crypt_ccm(
 
 		goto on_error;
 	}
-	while( ( data_offset + 16 ) < input_data_size )
+	while( data_offset <= ( input_data_size - 16 ) )
 	{
 		if( libcaes_crypt_ecb(
 		     context,
@@ -2162,9 +2244,8 @@ on_error:
 	return( -1 );
 }
 
-#ifdef TODO
-
 /* De- or encrypts a block of data using AES-CFB (Cipher Feedback Mode)
+ * Note that the key must be set with mode LIBCAES_CRYPT_MODE_ENCRYPT
  * Returns 1 if successful or -1 on error
  */
 int libcaes_crypt_cfb(
@@ -2172,15 +2253,18 @@ int libcaes_crypt_cfb(
      int mode,
      const uint8_t *initialization_vector,
      size_t initialization_vector_size,
-     size_t *initialization_vector_index,
      const uint8_t *input_data,
      size_t input_data_size,
      uint8_t *output_data,
      size_t output_data_size,
      libcerror_error_t **error )
 {
-	static char *function = "libcaes_crypt_cfb";
-	size_t data_offset    = 0;
+	uint8_t internal_initialization_vector[ 16 ];
+
+	static char *function              = "libcaes_crypt_cfb";
+	size_t data_offset                 = 0;
+	size_t initialization_vector_index = 0;
+	uint8_t byte_value                 = 0;
 
 	if( ( mode != LIBCAES_CRYPT_MODE_DECRYPT )
 	 && ( mode != LIBCAES_CRYPT_MODE_ENCRYPT ) )
@@ -2216,28 +2300,6 @@ int libcaes_crypt_cfb(
 
 		return( -1 );
 	}
-	if( initialization_vector_index == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid initialization vector index.",
-		 function );
-
-		return( -1 );
-	}
-	if( *initialization_vector_index >= initialization_vector_size )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid initialization vector index value out of bounds.",
-		 function );
-
-		return( -1 );
-	}
 	if( input_data == NULL )
 	{
 		libcerror_error_set(
@@ -2256,6 +2318,17 @@ int libcaes_crypt_cfb(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
 		 "%s: invalid input data size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
+	if( input_data_size < 16 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid input data size value too small.",
 		 function );
 
 		return( -1 );
@@ -2306,18 +2379,34 @@ int libcaes_crypt_cfb(
 
 		return( -1 );
 	}
+	if( memory_copy(
+	     internal_initialization_vector,
+	     initialization_vector,
+	     16 ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
+		 "%s: unable to copy initialization vector.",
+		 function );
+
+		goto on_error;
+	}
+	initialization_vector_index = 16;
+
 	for( data_offset = 0;
 	     data_offset < input_data_size;
 	     data_offset++ )
 	{
-		if( *initialization_vector_index == 0 )
+		if( initialization_vector_index > 15 )
 		{
 			if( libcaes_crypt_ecb(
 			     context,
-			     mode,
-			     initialization_vector,
+			     LIBCAES_CRYPT_MODE_ENCRYPT,
+			     internal_initialization_vector,
 			     initialization_vector_size,
-			     initialization_vector,
+			     internal_initialization_vector,
 			     initialization_vector_size,
 			     error ) != 1 )
 			{
@@ -2328,28 +2417,48 @@ int libcaes_crypt_cfb(
 				 "%s: unable to de/encrypt initialization vector.",
 				 function );
 
-				return( -1 );
+				goto on_error;
 			}
+			initialization_vector_index = 0;
 		}
-		output_data[ data_offset ] = input_data[ data_offset ]
-		                           ^ initialization_vector[ *initialization_vector_index ];
+		output_data[ data_offset ] = input_data[ data_offset ] ^ internal_initialization_vector[ initialization_vector_index ];
 
 		if( mode == LIBCAES_CRYPT_MODE_ENCRYPT )
 		{
-			initialization_vector[ *initialization_vector_index ] = output_data[ data_offset ];
+			byte_value = output_data[ data_offset ];
 		}
 		else
 		{
-			initialization_vector[ *initialization_vector_index ] = input_data[ data_offset ];
+			byte_value = input_data[ data_offset ];
 		}
-		*initialization_vector_index = ( *initialization_vector_index + 1 ) & 0x0f;
+		internal_initialization_vector[ initialization_vector_index++ ] = byte_value;
+	}
+	if( memory_set(
+	     internal_initialization_vector,
+	     0,
+	     16 ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear initialization vector.",
+		 function );
+
+		goto on_error;
 	}
 	return( 1 );
+
+on_error:
+	memory_set(
+	 internal_initialization_vector,
+	 0,
+	 16 );
+
+	return( -1 );
 }
 
-#endif /* TODO */
-
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT )
 
 /* De- or encrypts a block of data using AES-ECB (Electronic CodeBook) using OpenSSL
  * The size must be a multitude of the AES block size (16 byte)
@@ -2449,13 +2558,13 @@ int libcaes_crypt_ecb(
 
 		return( -1 );
 	}
-	if( output_data_size < 16 )
+	if( output_data_size < input_data_size )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
-		 "%s: invalid output data size value too small.",
+		 "%s: invalid ouput data size smaller than input data size.",
 		 function );
 
 		return( -1 );
@@ -2477,7 +2586,7 @@ int libcaes_crypt_ecb(
 	return( result );
 }
 
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_ECB )
 
 /* De- or encrypts a block of data using AES-ECB (Electronic CodeBook) using OpenSSL EVP
  * The size must be a multitude of the AES block size (16 byte)
@@ -2493,10 +2602,12 @@ int libcaes_crypt_ecb(
      libcerror_error_t **error )
 {
 	uint8_t block_data[ EVP_MAX_BLOCK_LENGTH ];
+	char error_string[ 256 ];
 
 	const EVP_CIPHER *cipher                     = NULL;
 	libcaes_internal_context_t *internal_context = NULL;
 	static char *function                        = "libcaes_crypt_ecb";
+	unsigned long error_code                     = 0;
 	int result                                   = 1;
 	int safe_output_data_size                    = 0;
 
@@ -2580,13 +2691,13 @@ int libcaes_crypt_ecb(
 
 		return( -1 );
 	}
-	if( output_data_size < 16 )
+	if( output_data_size < input_data_size )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
-		 "%s: invalid output data size value too small.",
+		 "%s: invalid ouput data size smaller than input data size.",
 		 function );
 
 		return( -1 );
@@ -2625,12 +2736,20 @@ int libcaes_crypt_ecb(
 	     NULL,
 	     mode ) != 1 )
 	{
+		error_code = ERR_get_error();
+
+		ERR_error_string_n(
+		 error_code,
+		 error_string,
+		 256 );
+
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to initialize cipher.",
-		 function );
+		 "%s: unable to initialize cipher with error: %s.",
+		 function,
+		 error_string );
 
 		return( -1 );
 	}
@@ -2641,12 +2760,20 @@ int libcaes_crypt_ecb(
 	     (unsigned char *) input_data,
 	     16 ) != 1 )
 	{
+		error_code = ERR_get_error();
+
+		ERR_error_string_n(
+		 error_code,
+		 error_string,
+		 256 );
+
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to update cipher.",
-		 function );
+		 "%s: unable to update cipher with error: %s.",
+		 function,
+		 error_string );
 
 		return( -1 );
 	}
@@ -2767,13 +2894,13 @@ int libcaes_crypt_ecb(
 
 		return( -1 );
 	}
-	if( output_data_size < 16 )
+	if( output_data_size < input_data_size )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
-		 "%s: invalid output data size value too small.",
+		 "%s: invalid ouput data size smaller than input data size.",
 		 function );
 
 		return( -1 );
@@ -2926,5 +3053,5 @@ int libcaes_crypt_ecb(
 	return( result );
 }
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && defined( HAVE_AES_ECB_ENCRYPT ) */
 

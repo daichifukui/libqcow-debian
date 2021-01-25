@@ -1,4 +1,4 @@
-.Dd January 19, 2014
+.Dd December 12, 2020
 .Dt qcowinfo
 .Os libqcow
 .Sh NAME
@@ -7,7 +7,7 @@
 .Sh SYNOPSIS
 .Nm qcowinfo
 .Op Fl hvV
-.Va Ar source
+.Ar source
 .Sh DESCRIPTION
 .Nm qcowinfo
 is a utility to determine information about a QEMU Copy-On-Write (QCOW) image file
@@ -38,10 +38,10 @@ None
 .Sh EXAMPLES
 .Bd -literal
 # qcowinfo file.qcow
-qcowinfo 20101231
+qcowinfo 20201112
 
 QEMU Copy-On-Write (QCOW) image information:
-        Format:		2
+        Format		: 2
 .Dl        ...
 
 .Ed
@@ -54,5 +54,5 @@ https://github.com/libyal/libqcow/
 .Sh AUTHOR
 These man pages were written by Joachim Metz.
 .Sh COPYRIGHT
-Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>.
+Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>.
 .Sh SEE ALSO

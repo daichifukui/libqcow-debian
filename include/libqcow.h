@@ -1,22 +1,22 @@
 /*
  * Library to access the QEMU Copy-On-Write (QCOW) image format
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modisoy
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBQCOW_H )
@@ -301,35 +301,6 @@ ssize_t libqcow_file_read_buffer_at_offset(
          off64_t offset,
          libqcow_error_t **error );
 
-#ifdef TODO_WRITE_SUPPORT
-
-/* Writes (media) data at the current offset
- * the necessary settings of the write values must have been made
- * Will initialize write if necessary
- * Returns the number of input bytes written, 0 when no longer bytes can be written or -1 on error
- */
-LIBQCOW_EXTERN \
-ssize_t libqcow_file_write_buffer(
-         libqcow_file_t *file,
-         const void *buffer,
-         size_t buffer_size,
-         libqcow_error_t **error );
-
-/* Writes (media) data at a specific offset
- * the necessary settings of the write values must have been made
- * Will initialize write if necessary
- * Returns the number of input bytes written, 0 when no longer bytes can be written or -1 on error
- */
-LIBQCOW_EXTERN \
-ssize_t libqcow_file_write_buffer_at_offset(
-         libqcow_file_t *file,
-         const void *buffer,
-         size_t buffer_size,
-         off64_t offset,
-         libqcow_error_t **error );
-
-#endif /* TODO_WRITE_SUPPORT */
-
 /* Seeks a certain offset of the (media) data
  * Returns the offset if seek is successful or -1 on error
  */
@@ -347,6 +318,15 @@ LIBQCOW_EXTERN \
 int libqcow_file_get_offset(
      libqcow_file_t *file,
      off64_t *offset,
+     libqcow_error_t **error );
+
+/* Sets the parent (backing) file of a differential image
+ * Returns 1 if successful or -1 on error
+ */
+LIBQCOW_EXTERN \
+int libqcow_file_set_parent_file(
+     libqcow_file_t *file,
+     libqcow_file_t *parent_file,
      libqcow_error_t **error );
 
 /* Retrieves the format version
@@ -400,10 +380,6 @@ int libqcow_file_set_utf16_password(
      size_t utf16_string_length,
      libqcow_error_t **error );
 
-/* -------------------------------------------------------------------------
- * Meta data functions
- * ------------------------------------------------------------------------- */
-
 /* Retrieves the media size
  * Returns the 1 if succesful or -1 on error
  */
@@ -411,6 +387,57 @@ LIBQCOW_EXTERN \
 int libqcow_file_get_media_size(
      libqcow_file_t *file,
      size64_t *media_size,
+     libqcow_error_t **error );
+
+/* Retrieves the size of the UTF-8 encoded backing filename
+ * The returned size includes the end of string character
+ * Returns 1 if successful, 0 if not available or -1 on error
+ */
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf8_backing_filename_size(
+     libqcow_file_t *file,
+     size_t *utf8_string_size,
+     libqcow_error_t **error );
+
+/* Retrieves the UTF-8 encoded backing filename
+ * The size should include the end of string character
+ * Returns 1 if successful, 0 if not available or -1 on error
+ */
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf8_backing_filename(
+     libqcow_file_t *file,
+     uint8_t *utf8_string,
+     size_t utf8_string_size,
+     libqcow_error_t **error );
+
+/* Retrieves the size of the UTF-16 encoded backing filename
+ * The returned size includes the end of string character
+ * Returns 1 if successful, 0 if not available or -1 on error
+ */
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf16_backing_filename_size(
+     libqcow_file_t *file,
+     size_t *utf16_string_size,
+     libqcow_error_t **error );
+
+/* Retrieves the UTF-16 encoded backing filename
+ * The size should include the end of string character
+ * Returns 1 if successful, 0 if not available or -1 on error
+ */
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf16_backing_filename(
+     libqcow_file_t *file,
+     uint16_t *utf16_string,
+     size_t utf16_string_size,
+     libqcow_error_t **error );
+
+/* Retrieves the number of snapshots
+ * Returns 1 if successful or -1 on error
+ */
+LIBQCOW_EXTERN \
+int libqcow_file_get_number_of_snapshots(
+     libqcow_file_t *file,
+     int *number_of_snapshots,
      libqcow_error_t **error );
 
 #if defined( __cplusplus )

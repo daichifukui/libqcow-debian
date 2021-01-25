@@ -1,3 +1,5 @@
+AUTOMAKE_OPTIONS = subdir-objects
+
 AM_CPPFLAGS = \
 	-I$(top_srcdir)/include \
 	-I$(top_srcdir)/common \
@@ -26,17 +28,19 @@ endif
 
 TESTS = \
 	test_library.sh \
+	test_tools.sh \
 	test_qcowinfo.sh \
 	$(TESTS_PYQCOW)
 
 check_SCRIPTS = \
 	pyqcow_test_file.py \
-	pyqcow_test_read.py \
 	pyqcow_test_support.py \
 	test_library.sh \
+	test_manpage.sh \
 	test_python_module.sh \
 	test_qcowinfo.sh \
-	test_runner.sh
+	test_runner.sh \
+	test_tools.sh
 
 EXTRA_DIST = \
 	$(check_SCRIPTS)
@@ -44,11 +48,15 @@ EXTRA_DIST = \
 check_PROGRAMS = \
 	qcow_test_cluster_block \
 	qcow_test_cluster_table \
+	qcow_test_deflate \
 	qcow_test_error \
 	qcow_test_file \
+	qcow_test_file_header \
 	qcow_test_io_handle \
 	qcow_test_notify \
-	qcow_test_support
+	qcow_test_support \
+	qcow_test_tools_output \
+	qcow_test_tools_signal
 
 qcow_test_cluster_block_SOURCES = \
 	qcow_test_cluster_block.c \
@@ -74,6 +82,19 @@ qcow_test_cluster_table_LDADD = \
 	../libqcow/libqcow.la \
 	@LIBCERROR_LIBADD@
 
+qcow_test_deflate_SOURCES = \
+	qcow_test_deflate.c \
+	qcow_test_libcerror.h \
+	qcow_test_libcnotify.h \
+	qcow_test_libqcow.h \
+	qcow_test_macros.h \
+	qcow_test_unused.h
+
+qcow_test_deflate_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	../libqcow/libqcow.la \
+	@LIBCERROR_LIBADD@
+
 qcow_test_error_SOURCES = \
 	qcow_test_error.c \
 	qcow_test_libqcow.h \
@@ -91,10 +112,12 @@ qcow_test_file_SOURCES = \
 	qcow_test_libcerror.h \
 	qcow_test_libclocale.h \
 	qcow_test_libcnotify.h \
+	qcow_test_libcpath.h \
 	qcow_test_libqcow.h \
 	qcow_test_libuna.h \
 	qcow_test_macros.h \
 	qcow_test_memory.c qcow_test_memory.h \
+	qcow_test_rwlock.c qcow_test_rwlock.h \
 	qcow_test_unused.h
 
 qcow_test_file_LDADD = \
@@ -107,9 +130,30 @@ qcow_test_file_LDADD = \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libqcow/libqcow.la \
-	@LIBCTHREADS_LIBADD@ \
 	@LIBCERROR_LIBADD@ \
 	@PTHREAD_LIBADD@
+
+qcow_test_file_header_SOURCES = \
+	qcow_test_file_header.c \
+	qcow_test_functions.c qcow_test_functions.h \
+	qcow_test_libbfio.h \
+	qcow_test_libcerror.h \
+	qcow_test_libqcow.h \
+	qcow_test_macros.h \
+	qcow_test_memory.c qcow_test_memory.h \
+	qcow_test_unused.h
+
+qcow_test_file_header_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libqcow/libqcow.la \
+	@LIBCERROR_LIBADD@
 
 qcow_test_io_handle_SOURCES = \
 	qcow_test_io_handle.c \
@@ -157,6 +201,28 @@ qcow_test_support_LDADD = \
 	@LIBCNOTIFY_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
+	../libqcow/libqcow.la \
+	@LIBCERROR_LIBADD@
+
+qcow_test_tools_output_SOURCES = \
+	../qcowtools/qcowtools_output.c ../qcowtools/qcowtools_output.h \
+	qcow_test_libcerror.h \
+	qcow_test_macros.h \
+	qcow_test_tools_output.c \
+	qcow_test_unused.h
+
+qcow_test_tools_output_LDADD = \
+	../libqcow/libqcow.la \
+	@LIBCERROR_LIBADD@
+
+qcow_test_tools_signal_SOURCES = \
+	../qcowtools/qcowtools_signal.c ../qcowtools/qcowtools_signal.h \
+	qcow_test_libcerror.h \
+	qcow_test_macros.h \
+	qcow_test_tools_signal.c \
+	qcow_test_unused.h
+
+qcow_test_tools_signal_LDADD = \
 	../libqcow/libqcow.la \
 	@LIBCERROR_LIBADD@
 

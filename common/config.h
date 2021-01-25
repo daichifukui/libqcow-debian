@@ -5,6 +5,12 @@
    language is requested. */
 #define ENABLE_NLS 1
 
+/* Define to 1 if you have the `AES_cbc_encrypt' function". */
+/* #undef HAVE_AES_CBC_ENCRYPT */
+
+/* Define to 1 if you have the `AES_ecb_encrypt' function". */
+/* #undef HAVE_AES_ECB_ENCRYPT */
+
 /* Define to 1 if you have the `bindtextdomain' function. */
 #define HAVE_BINDTEXTDOMAIN 1
 
@@ -57,6 +63,18 @@
 
 /* Define to 1 if you have the `EVP_CIPHER_CTX_init' function". */
 /* #undef HAVE_EVP_CIPHER_CTX_INIT */
+
+/* Define to 1 if you have the `EVP_aes_128_cbc', `EVP_aes_192_cbc' and
+   `EVP_aes_256_cbc' functions". */
+#define HAVE_EVP_CRYPTO_AES_CBC 1
+
+/* Define to 1 if you have the `EVP_aes_128_ecb', `EVP_aes_192_ecb' and
+   `EVP_aes_256_ecb' functions". */
+#define HAVE_EVP_CRYPTO_AES_ECB 1
+
+/* Define to 1 if you have the `EVP_aes_128_xts' and `EVP_aes_256_xts'
+   functions". */
+/* #undef HAVE_EVP_CRYPTO_AES_XTS */
 
 /* Define to 1 if you have the `fclose' function. */
 #define HAVE_FCLOSE 1
@@ -121,7 +139,7 @@
 /* Define if the GNU gettext() function is already present or preinstalled. */
 #define HAVE_GETTEXT 1
 
-/* Define to 1 if dlsym funtion is available in GNU dl. */
+/* Define to 1 if dlsym function is available in GNU dl. */
 #define HAVE_GNU_DL_DLSYM 1
 
 /* Define if you have the iconv() function and it works. */
@@ -364,6 +382,9 @@
 /* Define to 1 if you have the `realloc' function. */
 #define HAVE_REALLOC 1
 
+/* Define to 1 if you have the `setenv' function. */
+#define HAVE_SETENV 1
+
 /* Define to 1 if you have the `setlocale' function. */
 #define HAVE_SETLOCALE 1
 
@@ -462,6 +483,9 @@
 
 /* Define to 1 if you have the `towlower' function. */
 /* #undef HAVE_TOWLOWER */
+
+/* Define to 1 if you have the `tzset' function. */
+#define HAVE_TZSET 1
 
 /* Define to 1 if you have the <unistd.h> header file. */
 #define HAVE_UNISTD_H 1
@@ -564,7 +588,7 @@
 #define PACKAGE_NAME "libqcow"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "libqcow 20181227"
+#define PACKAGE_STRING "libqcow 20201213"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "libqcow"
@@ -573,7 +597,7 @@
 #define PACKAGE_URL ""
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "20181227"
+#define PACKAGE_VERSION "20201213"
 
 /* The size of `int', as computed by sizeof. */
 #define SIZEOF_INT 4
@@ -603,7 +627,7 @@
 /* #undef TM_IN_SYS_TIME */
 
 /* Version number of package */
-#define VERSION "20181227"
+#define VERSION "20201213"
 
 /* Enable large inode numbers on Mac OS X 10.5.  */
 #ifndef _DARWIN_USE_64_BIT_INODE

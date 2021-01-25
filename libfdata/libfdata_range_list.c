@@ -1,22 +1,22 @@
 /*
  * The range list functions
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -906,14 +906,16 @@ int libfdata_range_list_insert_element(
 
 			return( -1 );
 		}
-		if( libcdata_range_list_insert_range(
-		     internal_range_list->elements_range_list,
-		     (uint64_t) offset,
-		     (uint64_t) size,
-		     (intptr_t *) list,
-		     (int (*)(intptr_t **, libcerror_error_t **)) &libfdata_list_free,
-		     (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfdata_list_append_list,
-		     error ) != 1 )
+		result = libcdata_range_list_insert_range(
+		          internal_range_list->elements_range_list,
+		          (uint64_t) offset,
+		          (uint64_t) size,
+		          (intptr_t *) list,
+		          (int (*)(intptr_t **, libcerror_error_t **)) &libfdata_list_free,
+		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfdata_list_append_list,
+		          error );
+
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,

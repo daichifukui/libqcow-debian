@@ -1,22 +1,22 @@
 /*
  * Definitions for libqcow
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBQCOW_DEFINITIONS_H )
@@ -24,11 +24,11 @@
 
 #include <libqcow/types.h>
 
-#define LIBQCOW_VERSION				20181227
+#define LIBQCOW_VERSION				20201213
 
 /* The version string
  */
-#define LIBQCOW_VERSION_STRING			"20181227"
+#define LIBQCOW_VERSION_STRING			"20201213"
 
 /* The access flags definitions
  * bit 1        set to 1 for read access
@@ -55,7 +55,8 @@ enum LIBQCOW_ACCESS_FLAGS
 enum LIBQCOW_ENCRYPTION_METHODS
 {
 	LIBQCOW_ENCRYPTION_METHOD_NONE		= 0,
-	LIBQCOW_ENCRYPTION_METHOD_AES_128_CBC	= 1
+	LIBQCOW_ENCRYPTION_METHOD_AES_128_CBC	= 1,
+	LIBQCOW_ENCRYPTION_METHOD_LUKS		= 2
 };
 
 #endif /* !defined( _LIBQCOW_DEFINITIONS_H ) */

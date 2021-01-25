@@ -1,22 +1,22 @@
 /*
  * The vector functions
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -205,6 +205,13 @@ int libfdata_vector_initialize(
 on_error:
 	if( internal_vector != NULL )
 	{
+		if( internal_vector->mapped_ranges_array != NULL )
+		{
+			libcdata_array_free(
+			 &( internal_vector->mapped_ranges_array ),
+			 NULL,
+			 NULL );
+		}
 		if( internal_vector->segments_array != NULL )
 		{
 			libcdata_array_free(
@@ -1090,8 +1097,9 @@ int libfdata_vector_get_element_index_at_offset(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: requested offset: 0x%08" PRIx64 "\n",
+		 "%s: requested offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
 		 function,
+		 element_value_offset,
 		 element_value_offset );
 	}
 #endif
@@ -1173,9 +1181,11 @@ int libfdata_vector_get_element_index_at_offset(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: segment: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: segment: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 segment_index,
+			 mapped_range_start_offset,
+			 mapped_range_end_offset,
 			 mapped_range_start_offset,
 			 mapped_range_end_offset,
 			 mapped_range_size );
@@ -1255,9 +1265,11 @@ int libfdata_vector_get_element_index_at_offset(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				 "%s: segment: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+				 "%s: segment: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 				 function,
 				 segment_index,
+				 mapped_range_start_offset,
+				 mapped_range_end_offset,
 				 mapped_range_start_offset,
 				 mapped_range_end_offset,
 				 mapped_range_size );
@@ -1322,15 +1334,18 @@ int libfdata_vector_get_element_index_at_offset(
 				return( -1 );
 			}
 			libcnotify_printf(
-			 "%s: segment: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: segment: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 segment_index,
 			 segment_file_index,
 			 segment_offset,
 			 segment_offset + segment_size,
+			 segment_offset,
+			 segment_offset + segment_size,
 			 segment_size );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		calculated_element_index = (uint64_t) element_value_offset / internal_vector->element_data_size;
 
 		if( calculated_element_index > (uint64_t) INT_MAX )
@@ -1439,7 +1454,8 @@ int libfdata_vector_get_element_value_by_index(
 
 		return( -1 );
 	}
-	if( element_index < 0 )
+	if( ( element_index < 0 )
+	 || ( (uint64_t) element_index > ( (uint64_t) INT64_MAX / internal_vector->element_data_size ) ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -1474,8 +1490,9 @@ int libfdata_vector_get_element_value_by_index(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve segment data range for offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve segment data range for offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 element_data_offset,
 		 element_data_offset );
 
 		return( -1 );
@@ -1487,6 +1504,17 @@ int libfdata_vector_get_element_value_by_index(
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
 		 "%s: missing segment data range.",
+		 function );
+
+		return( -1 );
+	}
+	if( segment_data_range->offset > ( (off64_t) INT64_MAX - element_data_offset ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid element data offset value out of bounds.",
 		 function );
 
 		return( -1 );
@@ -1565,8 +1593,9 @@ int libfdata_vector_get_element_value_by_index(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read element data at offset: 0x%08" PRIx64 ".",
+			 "%s: unable to read element data at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 			 function,
+			 element_data_offset,
 			 element_data_offset );
 
 			return( -1 );
@@ -1662,8 +1691,9 @@ int libfdata_vector_get_element_value_at_offset(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve element index at offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve element index at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 element_value_offset,
 		 element_value_offset );
 
 		return( -1 );
@@ -1753,7 +1783,8 @@ int libfdata_vector_set_element_value_by_index(
 
 		return( -1 );
 	}
-	if( element_index < 0 )
+	if( ( element_index < 0 )
+	 || ( (uint64_t) element_index > ( (uint64_t) INT64_MAX / internal_vector->element_data_size ) ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -1788,8 +1819,9 @@ int libfdata_vector_set_element_value_by_index(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve segment data range for offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve segment data range for offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 element_data_offset,
 		 element_data_offset );
 
 		return( -1 );
@@ -1801,6 +1833,17 @@ int libfdata_vector_set_element_value_by_index(
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
 		 "%s: missing segment data range.",
+		 function );
+
+		return( -1 );
+	}
+	if( segment_data_range->offset > ( (off64_t) INT64_MAX - element_data_offset ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid element data offset value out of bounds.",
 		 function );
 
 		return( -1 );

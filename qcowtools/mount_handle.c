@@ -1,22 +1,22 @@
 /*
  * Mount handle
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -30,6 +30,7 @@
 #include "mount_file_system.h"
 #include "mount_handle.h"
 #include "qcowtools_libcerror.h"
+#include "qcowtools_libcpath.h"
 #include "qcowtools_libqcow.h"
 #include "qcowtools_libuna.h"
 
@@ -184,10 +185,7 @@ int mount_handle_signal_abort(
      mount_handle_t *mount_handle,
      libcerror_error_t **error )
 {
-	libqcow_file_t *file  = NULL;
 	static char *function = "mount_handle_signal_abort";
-	int file_index        = 0;
-	int number_of_files   = 0;
 
 	if( mount_handle == NULL )
 	{
@@ -200,56 +198,133 @@ int mount_handle_signal_abort(
 
 		return( -1 );
 	}
-	if( mount_file_system_get_number_of_files(
+	if( mount_file_system_signal_abort(
 	     mount_handle->file_system,
-	     &number_of_files,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of files.",
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to signal file system to abort.",
 		 function );
 
 		return( -1 );
 	}
-	for( file_index = number_of_files - 1;
-	     file_index > 0;
-	     file_index-- )
-	{
-		if( mount_file_system_get_file_by_index(
-		     mount_handle->file_system,
-		     file_index,
-		     &file,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve file: %d.",
-			 function,
-			 file_index );
-
-			return( -1 );
-		}
-		if( libqcow_file_signal_abort(
-		     file,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable to signal file: %d to abort.",
-			 function,
-			 file_index );
-
-			return( -1 );
-		}
-	}
 	return( 1 );
+}
+
+/* Sets the basename
+ * Returns 1 if successful or -1 on error
+ */
+int mount_handle_set_basename(
+     mount_handle_t *mount_handle,
+     const system_character_t *basename,
+     size_t basename_size,
+     libcerror_error_t **error )
+{
+	static char *function = "mount_handle_set_basename";
+
+	if( mount_handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid mount handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( mount_handle->basename != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid mount handle - basename value already set.",
+		 function );
+
+		return( -1 );
+	}
+	if( basename == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid basename.",
+		 function );
+
+		return( -1 );
+	}
+	if( basename_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing basename.",
+		 function );
+
+		goto on_error;
+	}
+	if( basename_size > (size_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE / sizeof( system_character_t ) ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid basename size value exceeds maximum.",
+		 function );
+
+		goto on_error;
+	}
+	mount_handle->basename = system_string_allocate(
+	                          basename_size );
+
+	if( mount_handle->basename == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+		 "%s: unable to create basename string.",
+		 function );
+
+		goto on_error;
+	}
+	if( system_string_copy(
+	     mount_handle->basename,
+	     basename,
+	     basename_size ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+		 "%s: unable to copy basename.",
+		 function );
+
+		goto on_error;
+	}
+	mount_handle->basename[ basename_size - 1 ] = 0;
+
+	mount_handle->basename_size = basename_size;
+
+	return( 1 );
+
+on_error:
+	if( mount_handle->basename != NULL )
+	{
+		memory_free(
+		 mount_handle->basename );
+
+		mount_handle->basename = NULL;
+	}
+	mount_handle->basename_size = 0;
+
+	return( -1 );
 }
 
 /* Sets the keys
@@ -281,7 +356,7 @@ int mount_handle_set_keys(
 	if( memory_set(
 	     mount_handle->key_data,
 	     0,
-	     64 ) == NULL )
+	     16 ) == NULL )
 	{
 		libcerror_error_set(
 		 error,
@@ -341,7 +416,7 @@ on_error:
 	memory_set(
 	 mount_handle->key_data,
 	 0,
-	 64 );
+	 16 );
 
 	mount_handle->key_size = 0;
 
@@ -430,7 +505,7 @@ int mount_handle_set_path_prefix(
 	return( 1 );
 }
 
-/* Opens a mount handle
+/* Opens the mount handle
  * Returns 1 if successful, 0 if not or -1 on error
  */
 int mount_handle_open(
@@ -438,9 +513,12 @@ int mount_handle_open(
      const system_character_t *filename,
      libcerror_error_t **error )
 {
-	libqcow_file_t *file  = NULL;
-	static char *function = "mount_handle_open";
-	int result            = 0;
+	libqcow_file_t *qcow_file        = NULL;
+	system_character_t *basename_end = NULL;
+	static char *function            = "mount_handle_open";
+	size_t basename_length           = 0;
+	size_t filename_length           = 0;
+	int result                       = 0;
 
 	if( mount_handle == NULL )
 	{
@@ -464,8 +542,38 @@ int mount_handle_open(
 
 		return( -1 );
 	}
+	filename_length = system_string_length(
+	                   filename );
+
+	basename_end = system_string_search_character_reverse(
+	                filename,
+	                (system_character_t) LIBCPATH_SEPARATOR,
+	                filename_length + 1 );
+
+	if( basename_end != NULL )
+	{
+		basename_length = (size_t) ( basename_end - filename ) + 1;
+	}
+	if( basename_length > 0 )
+	{
+		if( mount_handle_set_basename(
+		     mount_handle,
+		     filename,
+		     basename_length,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 "%s: unable to set basename.",
+			 function );
+
+			goto on_error;
+		}
+	}
 	if( libqcow_file_initialize(
-	     &file,
+	     &qcow_file,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -480,7 +588,7 @@ int mount_handle_open(
 	if( mount_handle->key_size > 0 )
 	{
 		if( libqcow_file_set_keys(
-		     file,
+		     qcow_file,
 		     mount_handle->key_data,
 		     mount_handle->key_size,
 		     error ) != 1 )
@@ -499,13 +607,13 @@ int mount_handle_open(
 	{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		if( libqcow_file_set_utf16_password(
-		     file,
+		     qcow_file,
 		     (uint16_t *) mount_handle->password,
 		     mount_handle->password_length,
 		     error ) != 1 )
 #else
 		if( libqcow_file_set_utf8_password(
-		     file,
+		     qcow_file,
 		     (uint8_t *) mount_handle->password,
 		     mount_handle->password_length,
 		     error ) != 1 )
@@ -523,13 +631,13 @@ int mount_handle_open(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libqcow_file_open_wide(
-	          file,
+	          qcow_file,
 	          filename,
 	          LIBQCOW_OPEN_READ,
 	          error );
 #else
 	result = libqcow_file_open(
-	          file,
+	          qcow_file,
 	          filename,
 	          LIBQCOW_OPEN_READ,
 	          error );
@@ -545,8 +653,22 @@ int mount_handle_open(
 
 		goto on_error;
 	}
+	if( mount_handle_open_parent(
+	     mount_handle,
+	     qcow_file,
+	     error ) == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open parent.",
+		 function );
+
+		goto on_error;
+	}
 	result = libqcow_file_is_locked(
-	          file,
+	          qcow_file,
 	          error );
 
 	if( result == -1 )
@@ -564,7 +686,7 @@ int mount_handle_open(
 
 	if( mount_file_system_append_file(
 	     mount_handle->file_system,
-	     file,
+	     qcow_file,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -579,10 +701,10 @@ int mount_handle_open(
 	return( 1 );
 
 on_error:
-	if( file != NULL )
+	if( qcow_file != NULL )
 	{
 		libqcow_file_free(
-		 &file,
+		 &qcow_file,
 		 NULL );
 	}
 	return( -1 );
@@ -595,10 +717,10 @@ int mount_handle_close(
      mount_handle_t *mount_handle,
      libcerror_error_t **error )
 {
-	libqcow_file_t *file  = NULL;
-	static char *function = "mount_handle_close";
-	int file_index        = 0;
-	int number_of_files   = 0;
+	libqcow_file_t *qcow_file = NULL;
+	static char *function     = "mount_handle_close";
+	int file_index            = 0;
+	int number_of_files       = 0;
 
 	if( mount_handle == NULL )
 	{
@@ -623,7 +745,7 @@ int mount_handle_close(
 		 "%s: unable to retrieve number of files.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	for( file_index = number_of_files - 1;
 	     file_index > 0;
@@ -632,7 +754,7 @@ int mount_handle_close(
 		if( mount_file_system_get_file_by_index(
 		     mount_handle->file_system,
 		     file_index,
-		     &file,
+		     &qcow_file,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
@@ -643,10 +765,12 @@ int mount_handle_close(
 			 function,
 			 file_index );
 
-			return( -1 );
+			goto on_error;
 		}
+/* TODO remove qcow_file from file system */
+
 		if( libqcow_file_close(
-		     file,
+		     qcow_file,
 		     error ) != 0 )
 		{
 			libcerror_error_set(
@@ -657,10 +781,10 @@ int mount_handle_close(
 			 function,
 			 file_index );
 
-			return( -1 );
+			goto on_error;
 		}
 		if( libqcow_file_free(
-		     &file,
+		     &qcow_file,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
@@ -671,10 +795,289 @@ int mount_handle_close(
 			 function,
 			 file_index );
 
-			return( -1 );
+			goto on_error;
 		}
 	}
 	return( 0 );
+
+on_error:
+	if( qcow_file != NULL )
+	{
+		libqcow_file_free(
+		 &qcow_file,
+		 NULL );
+	}
+	return( -1 );
+}
+
+/* Opens a parent (backing) file
+ * Returns 1 if successful, 0 if the file has no backing or -1 on error
+ */
+int mount_handle_open_parent(
+     mount_handle_t *mount_handle,
+     libqcow_file_t *qcow_file,
+     libcerror_error_t **error )
+{
+	libqcow_file_t *parent_qcow_file      = NULL;
+	system_character_t *backing_file_path = NULL;
+	system_character_t *backing_filename  = NULL;
+	static char *function                 = "mount_handle_open_parent";
+	size_t backing_basename_length        = 0;
+	size_t backing_file_path_size         = 0;
+	size_t backing_filename_size          = 0;
+	int result                            = 0;
+
+	if( mount_handle == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid mount handle.",
+		 function );
+
+		return( -1 );
+	}
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = libqcow_file_get_utf16_backing_filename_size(
+	          qcow_file,
+	          &backing_filename_size,
+	          error );
+#else
+	result = libqcow_file_get_utf8_backing_filename_size(
+	          qcow_file,
+	          &backing_filename_size,
+	          error );
+#endif
+	if( result == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve backing filename size.",
+		 function );
+
+		goto on_error;
+	}
+	else if( result != 1 )
+	{
+		return( 0 );
+	}
+	if( backing_filename_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing backing filename.",
+		 function );
+
+		goto on_error;
+	}
+	if( backing_filename_size > (size_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE / sizeof( system_character_t ) ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid backing filename size value exceeds maximum.",
+		 function );
+
+		goto on_error;
+	}
+	backing_filename = system_string_allocate(
+	                    backing_filename_size );
+
+	if( backing_filename == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+		 "%s: unable to create backing filename string.",
+		 function );
+
+		goto on_error;
+	}
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = libqcow_file_get_utf16_backing_filename(
+	          qcow_file,
+	          (uint16_t *) backing_filename,
+	          backing_filename_size,
+	          error );
+#else
+	result = libqcow_file_get_utf8_backing_filename(
+	          qcow_file,
+	          (uint8_t *) backing_filename,
+	          backing_filename_size,
+	          error );
+#endif
+	if( result != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve backing filename.",
+		 function );
+
+		goto on_error;
+	}
+	if( mount_handle->basename == NULL )
+	{
+		backing_file_path      = &( backing_filename[ backing_basename_length ] );
+		backing_file_path_size = backing_filename_size - ( backing_basename_length + 1 );
+	}
+	else
+	{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+		if( libcpath_path_join_wide(
+		     &backing_file_path,
+		     &backing_file_path_size,
+		     mount_handle->basename,
+		     mount_handle->basename_size - 1,
+		     &( backing_filename[ backing_basename_length ] ),
+		     backing_filename_size - ( backing_basename_length + 1 ),
+		     error ) != 1 )
+#else
+		if( libcpath_path_join(
+		     &backing_file_path,
+		     &backing_file_path_size,
+		     mount_handle->basename,
+		     mount_handle->basename_size - 1,
+		     &( backing_filename[ backing_basename_length ] ),
+		     backing_filename_size - ( backing_basename_length + 1 ),
+		     error ) != 1 )
+#endif
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+			 "%s: unable to create backing path.",
+			 function );
+
+			goto on_error;
+		}
+	}
+	if( libqcow_file_initialize(
+	     &parent_qcow_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to initialize parent file.",
+		 function );
+
+		goto on_error;
+	}
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	if( libqcow_file_open_wide(
+	     parent_qcow_file,
+	     backing_file_path,
+	     LIBQCOW_OPEN_READ,
+	     error ) != 1 )
+#else
+	if( libqcow_file_open(
+	     parent_qcow_file,
+	     backing_file_path,
+	     LIBQCOW_OPEN_READ,
+	     error ) != 1 )
+#endif
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open parent file: %" PRIs_SYSTEM ".",
+		 function,
+		 backing_file_path );
+
+		goto on_error;
+	}
+	if( mount_handle_open_parent(
+	     mount_handle,
+	     parent_qcow_file,
+	     error ) == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open parent file: %" PRIs_SYSTEM ".",
+		 function,
+		 backing_file_path );
+
+		return( -1 );
+	}
+	if( libqcow_file_set_parent_file(
+	     qcow_file,
+	     parent_qcow_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set parent.",
+		 function );
+
+		goto on_error;
+	}
+	if( mount_file_system_append_file(
+	     mount_handle->file_system,
+	     parent_qcow_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
+		 "%s: unable to append parent to file system.",
+		 function );
+
+		goto on_error;
+	}
+	if( backing_file_path != NULL )
+	{
+		if( mount_handle->basename != NULL )
+		{
+			memory_free(
+			 backing_file_path );
+		}
+		backing_file_path = NULL;
+	}
+	if( backing_filename != NULL )
+	{
+		memory_free(
+		 backing_filename );
+
+		backing_filename = NULL;
+	}
+	return( 1 );
+
+on_error:
+	if( parent_qcow_file != NULL )
+	{
+		libqcow_file_free(
+		 &parent_qcow_file,
+		 NULL );
+	}
+	if( ( backing_file_path != NULL )
+	 && ( mount_handle->basename != NULL ) )
+	{
+		memory_free(
+		 backing_file_path );
+	}
+	if( backing_filename != NULL )
+	{
+		memory_free(
+		 backing_filename );
+	}
+	return( -1 );
 }
 
 /* Determine if the mount handle is locked
@@ -709,11 +1112,12 @@ int mount_handle_get_file_entry_by_path(
      mount_file_entry_t **file_entry,
      libcerror_error_t **error )
 {
-	libqcow_file_t *file               = NULL;
+	libqcow_file_t *qcow_file          = NULL;
 	const system_character_t *filename = NULL;
 	static char *function              = "mount_handle_get_file_entry_by_path";
+	size_t filename_length             = 0;
+	size_t path_index                  = 0;
 	size_t path_length                 = 0;
-	int file_index                     = 0;
 	int result                         = 0;
 
 	if( mount_handle == NULL )
@@ -750,13 +1154,40 @@ int mount_handle_get_file_entry_by_path(
 		 "%s: invalid path length value out of bounds.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
-	result = mount_file_system_get_file_index_from_path(
+	if( ( path_length >= 2 )
+	 && ( path[ path_length - 1 ] == LIBCPATH_SEPARATOR ) )
+	{
+		path_length--;
+	}
+	path_index = path_length;
+
+	while( path_index > 0 )
+	{
+		if( path[ path_index ] == LIBCPATH_SEPARATOR )
+		{
+			break;
+		}
+		path_index--;
+	}
+	/* Ignore the name of the root item
+	 */
+	if( path_length == 0 )
+	{
+		filename        = _SYSTEM_STRING( "" );
+		filename_length = 0;
+	}
+	else
+	{
+		filename        = &( path[ path_index + 1 ] );
+		filename_length = path_length - ( path_index + 1 );
+	}
+	result = mount_file_system_get_file_by_path(
 	          mount_handle->file_system,
 	          path,
 	          path_length,
-	          &file_index,
+	          &qcow_file,
 	          error );
 
 	if( result == -1 )
@@ -765,64 +1196,34 @@ int mount_handle_get_file_entry_by_path(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve file index.",
+		 "%s: unable to retrieve file.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
-	else if( result == 0 )
+	else if( result != 0 )
 	{
-		return( 0 );
-	}
-	if( file_index != -1 )
-	{
-		if( mount_file_system_get_file_by_index(
+		if( mount_file_entry_initialize(
+		     file_entry,
 		     mount_handle->file_system,
-		     file_index,
-		     &file,
+		     filename,
+		     filename_length,
+		     qcow_file,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve file: %d.",
-			 function,
-			 file_index );
+			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+			 "%s: unable to initialize file entry.",
+			 function );
 
-			return( -1 );
+			goto on_error;
 		}
-		if( file == NULL )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-			 "%s: missing file: %d.",
-			 function,
-			 file_index );
-
-			return( -1 );
-		}
-		filename = &( path[ 0 ] );
 	}
-	if( mount_file_entry_initialize(
-	     file_entry,
-	     mount_handle->file_system,
-	     file_index,
-	     filename,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to initialize file entry for file: %d.",
-		 function,
-		 file_index );
+	return( result );
 
-		return( -1 );
-	}
-	return( 1 );
+on_error:
+	return( -1 );
 }
 

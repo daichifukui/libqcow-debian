@@ -1,13 +1,13 @@
 #!/bin/bash
-# Tests C library functions and types.
+# Tests library functions and types.
 #
-# Version: 20181221
+# Version: 20200705
 
 EXIT_SUCCESS=0;
 EXIT_FAILURE=1;
 EXIT_IGNORE=77;
 
-LIBRARY_TESTS="cluster_block cluster_table error io_handle notify";
+LIBRARY_TESTS="cluster_block cluster_table deflate error file_header io_handle notify";
 LIBRARY_TESTS_WITH_INPUT="file support";
 OPTION_SETS="";
 
@@ -46,7 +46,7 @@ run_test_with_input()
 
 	if ! test -d "input";
 	then
-		echo "Test input directory: input not found.";
+		echo "Test input directory not found.";
 
 		return ${EXIT_IGNORE};
 	fi
@@ -54,7 +54,7 @@ run_test_with_input()
 
 	if test ${RESULT} -eq ${EXIT_SUCCESS};
 	then
-		echo "No files or directories found in the test input directory: input";
+		echo "No files or directories found in the test input directory";
 
 		return ${EXIT_IGNORE};
 	fi
@@ -102,7 +102,7 @@ run_test_with_input()
 				fi
 			done
 		else
-			for INPUT_FILE in `ls -1 ${TEST_SET_INPUT_DIRECTORY}/${INPUT_GLOB}`;
+			for INPUT_FILE in `ls -1d ${TEST_SET_INPUT_DIRECTORY}/${INPUT_GLOB}`;
 			do
 				if test "${OSTYPE}" = "msys";
 				then
@@ -129,7 +129,7 @@ run_test_with_input()
 	return ${RESULT};
 }
 
-if ! test -z ${SKIP_LIBRARY_TESTS};
+if test -n "${SKIP_LIBRARY_TESTS}";
 then
 	exit ${EXIT_IGNORE};
 fi

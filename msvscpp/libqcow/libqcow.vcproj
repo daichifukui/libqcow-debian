@@ -206,6 +206,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\libqcow\libqcow_file_header.c"
+				>
+			</File>
+			<File
 				RelativePath="..\..\libqcow\libqcow_i18n.c"
 				>
 			</File>
@@ -269,6 +273,10 @@
 			</File>
 			<File
 				RelativePath="..\..\libqcow\libqcow_file.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\libqcow\libqcow_file_header.h"
 				>
 			</File>
 			<File

@@ -1,22 +1,22 @@
 /*
  * Memory range IO handle functions
  *
- * Copyright (C) 2009-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2009-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -499,14 +499,14 @@ ssize_t libbfio_memory_range_io_handle_read_buffer(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: range offset exceeds range size.",
+		 "%s: invalid range offset value out of bounds.",
 		 function );
 
 		return( -1 );
 	}
 	/* Check if the end of the data was reached
 	 */
-	if( memory_range_io_handle->range_offset == memory_range_io_handle->range_size )
+	if( memory_range_io_handle->range_offset >= memory_range_io_handle->range_size )
 	{
 		return( 0 );
 	}
@@ -617,16 +617,22 @@ ssize_t libbfio_memory_range_io_handle_write_buffer(
 
 		return( -1 );
 	}
-	if( memory_range_io_handle->range_offset >= memory_range_io_handle->range_size )
+	if( memory_range_io_handle->range_offset > memory_range_io_handle->range_size )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: range offset exceeds range size.",
+		 "%s: invalid range offset value out of bounds.",
 		 function );
 
 		return( -1 );
+	}
+	/* Check if the end of the data was reached
+	 */
+	if( memory_range_io_handle->range_offset >= memory_range_io_handle->range_size )
+	{
+		return( 0 );
 	}
 	/* Check the amount of data available
 	 */
@@ -641,7 +647,7 @@ ssize_t libbfio_memory_range_io_handle_write_buffer(
 	if( memory_copy(
 	     &( memory_range_io_handle->range_start[ memory_range_io_handle->range_offset ] ),
 	     buffer,
-	     size ) == NULL )
+	     write_size ) == NULL )
 	{
 		libcerror_error_set(
 		 error,

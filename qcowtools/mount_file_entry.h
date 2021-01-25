@@ -1,22 +1,22 @@
 /*
  * Mount file entry
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _MOUNT_FILE_ENTRY_H )
@@ -37,28 +37,29 @@ typedef struct mount_file_entry mount_file_entry_t;
 
 struct mount_file_entry
 {
-	/* The name
-	 */
-	system_character_t *name;
-
 	/* The file system
 	 */
 	mount_file_system_t *file_system;
 
 	/* The name
 	 */
+	system_character_t *name;
+
+	/* The name size
+	 */
 	size_t name_size;
 
-	/* The file index
+	/* The file
 	 */
-	int file_index;
+	libqcow_file_t *qcow_file;
 };
 
 int mount_file_entry_initialize(
      mount_file_entry_t **file_entry,
      mount_file_system_t *file_system,
-     int file_index,
      const system_character_t *name,
+     size_t name_length,
+     libqcow_file_t *qcow_file,
      libcerror_error_t **error );
 
 int mount_file_entry_free(
