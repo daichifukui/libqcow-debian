@@ -1,4 +1,5 @@
 libqcow.so.1 libqcow1 #MINVER#
+* Build-Depends-Package: libqcow-dev
  (optional|regex)^libcaes_.* 0
  (optional|regex)^libcdata_.* 0
  (optional|regex)^libcerror_.* 0
@@ -11,6 +12,122 @@ libqcow.so.1 libqcow1 #MINVER#
  (optional|regex)^libfcache_.* 0
  (optional|regex)^libfdata_.* 0
  (optional|regex)^libuna_.* 0
+ libbfio_file_get_name@Base 20201213
+ libbfio_file_get_name_size@Base 20201213
+ libbfio_file_initialize@Base 20201213
+ libbfio_file_io_handle_clone@Base 20201213
+ libbfio_file_io_handle_close@Base 20201213
+ libbfio_file_io_handle_exists@Base 20201213
+ libbfio_file_io_handle_free@Base 20201213
+ libbfio_file_io_handle_get_name@Base 20201213
+ libbfio_file_io_handle_get_name_size@Base 20201213
+ libbfio_file_io_handle_get_size@Base 20201213
+ libbfio_file_io_handle_initialize@Base 20201213
+ libbfio_file_io_handle_is_open@Base 20201213
+ libbfio_file_io_handle_open@Base 20201213
+ libbfio_file_io_handle_read_buffer@Base 20201213
+ libbfio_file_io_handle_seek_offset@Base 20201213
+ libbfio_file_io_handle_set_name@Base 20201213
+ libbfio_file_io_handle_write_buffer@Base 20201213
+ libbfio_file_pool_append_handles_for_names@Base 20201213
+ libbfio_file_pool_open@Base 20201213
+ libbfio_file_range_get@Base 20201213
+ libbfio_file_range_get_name@Base 20201213
+ libbfio_file_range_get_name_size@Base 20201213
+ libbfio_file_range_initialize@Base 20201213
+ libbfio_file_range_io_handle_clone@Base 20201213
+ libbfio_file_range_io_handle_close@Base 20201213
+ libbfio_file_range_io_handle_exists@Base 20201213
+ libbfio_file_range_io_handle_free@Base 20201213
+ libbfio_file_range_io_handle_get@Base 20201213
+ libbfio_file_range_io_handle_get_name@Base 20201213
+ libbfio_file_range_io_handle_get_name_size@Base 20201213
+ libbfio_file_range_io_handle_get_size@Base 20201213
+ libbfio_file_range_io_handle_initialize@Base 20201213
+ libbfio_file_range_io_handle_is_open@Base 20201213
+ libbfio_file_range_io_handle_open@Base 20201213
+ libbfio_file_range_io_handle_read_buffer@Base 20201213
+ libbfio_file_range_io_handle_seek_offset@Base 20201213
+ libbfio_file_range_io_handle_set@Base 20201213
+ libbfio_file_range_io_handle_set_name@Base 20201213
+ libbfio_file_range_io_handle_write_buffer@Base 20201213
+ libbfio_file_range_set@Base 20201213
+ libbfio_file_range_set_name@Base 20201213
+ libbfio_file_set_name@Base 20201213
+ libbfio_handle_clone@Base 20201213
+ libbfio_handle_close@Base 20201213
+ libbfio_handle_exists@Base 20201213
+ libbfio_handle_free@Base 20201213
+ libbfio_handle_get_access_flags@Base 20201213
+ libbfio_handle_get_io_handle@Base 20201213
+ libbfio_handle_get_number_of_offsets_read@Base 20201213
+ libbfio_handle_get_offset@Base 20201213
+ libbfio_handle_get_offset_read@Base 20201213
+ libbfio_handle_get_size@Base 20201213
+ libbfio_handle_initialize@Base 20201213
+ libbfio_handle_is_open@Base 20201213
+ libbfio_handle_open@Base 20201213
+ libbfio_handle_read_buffer@Base 20201213
+ libbfio_handle_read_buffer_at_offset@Base 20201213
+ libbfio_handle_reopen@Base 20201213
+ libbfio_handle_seek_offset@Base 20201213
+ libbfio_handle_set_access_flags@Base 20201213
+ libbfio_handle_set_open_on_demand@Base 20201213
+ libbfio_handle_set_track_offsets_read@Base 20201213
+ libbfio_handle_write_buffer@Base 20201213
+ libbfio_handle_write_buffer_at_offset@Base 20201213
+ libbfio_internal_handle_read_buffer@Base 20201213
+ libbfio_internal_handle_seek_offset@Base 20201213
+ libbfio_internal_handle_write_buffer@Base 20201213
+ libbfio_internal_pool_append_handle_to_last_used_list@Base 20201213
+ libbfio_internal_pool_close@Base 20201213
+ libbfio_internal_pool_get_open_handle@Base 20201213
+ libbfio_internal_pool_move_handle_to_front_of_last_used_list@Base 20201213
+ libbfio_internal_pool_open@Base 20201213
+ libbfio_internal_pool_open_handle@Base 20201213
+ libbfio_internal_pool_remove_handle_from_last_used_list@Base 20201213
+ libbfio_memory_range_get@Base 20201213
+ libbfio_memory_range_initialize@Base 20201213
+ libbfio_memory_range_io_handle_clone@Base 20201213
+ libbfio_memory_range_io_handle_close@Base 20201213
+ libbfio_memory_range_io_handle_exists@Base 20201213
+ libbfio_memory_range_io_handle_free@Base 20201213
+ libbfio_memory_range_io_handle_get@Base 20201213
+ libbfio_memory_range_io_handle_get_size@Base 20201213
+ libbfio_memory_range_io_handle_initialize@Base 20201213
+ libbfio_memory_range_io_handle_is_open@Base 20201213
+ libbfio_memory_range_io_handle_open@Base 20201213
+ libbfio_memory_range_io_handle_read_buffer@Base 20201213
+ libbfio_memory_range_io_handle_seek_offset@Base 20201213
+ libbfio_memory_range_io_handle_set@Base 20201213
+ libbfio_memory_range_io_handle_write_buffer@Base 20201213
+ libbfio_memory_range_set@Base 20201213
+ libbfio_pool_append_handle@Base 20201213
+ libbfio_pool_clone@Base 20201213
+ libbfio_pool_close@Base 20201213
+ libbfio_pool_close_all@Base 20201213
+ libbfio_pool_free@Base 20201213
+ libbfio_pool_get_handle@Base 20201213
+ libbfio_pool_get_maximum_number_of_open_handles@Base 20201213
+ libbfio_pool_get_number_of_handles@Base 20201213
+ libbfio_pool_get_offset@Base 20201213
+ libbfio_pool_get_size@Base 20201213
+ libbfio_pool_initialize@Base 20201213
+ libbfio_pool_open@Base 20201213
+ libbfio_pool_read_buffer@Base 20201213
+ libbfio_pool_read_buffer_at_offset@Base 20201213
+ libbfio_pool_remove_handle@Base 20201213
+ libbfio_pool_reopen@Base 20201213
+ libbfio_pool_resize@Base 20201213
+ libbfio_pool_seek_offset@Base 20201213
+ libbfio_pool_set_handle@Base 20201213
+ libbfio_pool_set_maximum_number_of_open_handles@Base 20201213
+ libbfio_pool_write_buffer@Base 20201213
+ libbfio_pool_write_buffer_at_offset@Base 20201213
+ libbfio_system_string_copy_from_narrow_string@Base 20201213
+ libbfio_system_string_copy_to_narrow_string@Base 20201213
+ libbfio_system_string_size_from_narrow_string@Base 20201213
+ libbfio_system_string_size_to_narrow_string@Base 20201213
  libqcow_check_file_signature@Base 20150105
  libqcow_check_file_signature_file_io_handle@Base 20150105
  libqcow_cluster_block_free@Base 20150105
@@ -24,11 +141,18 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_decompress_data@Base 20150105
  libqcow_deflate_bit_stream_get_huffman_encoded_value@Base 20160123
  libqcow_deflate_bit_stream_get_value@Base 20160123
+ libqcow_deflate_calculate_adler32@Base 20201213
  libqcow_deflate_decode_huffman@Base 20160123
  libqcow_deflate_decompress@Base 20160123
+ libqcow_deflate_decompress_zlib@Base 20201213
+ libqcow_deflate_fixed_huffman_distances_table@Base 20201213
+ libqcow_deflate_fixed_huffman_literals_table@Base 20201213
+ libqcow_deflate_fixed_huffman_tables_initialized@Base 20201213
  libqcow_deflate_huffman_table_construct@Base 20160123
  libqcow_deflate_initialize_dynamic_huffman_tables@Base 20160123
  libqcow_deflate_initialize_fixed_huffman_tables@Base 20160123
+ libqcow_deflate_read_block@Base 20201213
+ libqcow_deflate_read_data_header@Base 20201213
  libqcow_encryption_crypt@Base 20150105
  libqcow_encryption_free@Base 20150105
  libqcow_encryption_initialize@Base 20150105
@@ -43,7 +167,16 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_file_get_encryption_method@Base 20150105
  libqcow_file_get_format_version@Base 20150105
  libqcow_file_get_media_size@Base 20150105
+ libqcow_file_get_number_of_snapshots@Base 20201213
  libqcow_file_get_offset@Base 20150105
+ libqcow_file_get_utf16_backing_filename@Base 20201213
+ libqcow_file_get_utf16_backing_filename_size@Base 20201213
+ libqcow_file_get_utf8_backing_filename@Base 20201213
+ libqcow_file_get_utf8_backing_filename_size@Base 20201213
+ libqcow_file_header_free@Base 20201213
+ libqcow_file_header_initialize@Base 20201213
+ libqcow_file_header_read_data@Base 20201213
+ libqcow_file_header_read_file_io_handle@Base 20201213
  libqcow_file_initialize@Base 20150105
  libqcow_file_is_locked@Base 20181227
  libqcow_file_open@Base 20150105
@@ -52,6 +185,7 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_file_read_buffer_at_offset@Base 20150105
  libqcow_file_seek_offset@Base 20150105
  libqcow_file_set_keys@Base 20150105
+ libqcow_file_set_parent_file@Base 20201213
  libqcow_file_set_utf16_password@Base 20150105
  libqcow_file_set_utf8_password@Base 20150105
  libqcow_file_signal_abort@Base 20150105
@@ -61,14 +195,16 @@ libqcow.so.1 libqcow1 #MINVER#
  libqcow_get_codepage@Base 20150105
  libqcow_get_version@Base 20150105
  libqcow_i18n_initialize@Base 20150105
+ libqcow_internal_file_get_cluster_block_offset@Base 20201213
  libqcow_internal_file_open_read@Base 20170222
+ libqcow_internal_file_open_read_backing_filename@Base 20201213
  libqcow_internal_file_read_buffer_from_file_io_handle@Base 20150105
+ libqcow_internal_file_read_cluster_block@Base 20201213
  libqcow_internal_file_seek_offset@Base 20150105
  libqcow_io_handle_clear@Base 20150105
  libqcow_io_handle_free@Base 20150105
  libqcow_io_handle_initialize@Base 20150105
  libqcow_io_handle_read_cluster_block@Base 20150105
- libqcow_io_handle_read_file_header@Base 20150105
  libqcow_io_handle_read_level2_table@Base 20150105
  libqcow_notify_set_stream@Base 20150105
  libqcow_notify_set_verbose@Base 20150105
