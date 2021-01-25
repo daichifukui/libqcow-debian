@@ -1,22 +1,22 @@
 /*
  * Tree functions
  *
- * Copyright (C) 2006-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBCDATA_TREE_NODE_H )
@@ -171,6 +171,28 @@ int libcdata_tree_node_set_nodes(
      libcdata_tree_node_t *next_node,
      libcerror_error_t **error );
 
+LIBCDATA_EXTERN \
+int libcdata_tree_node_get_first_sub_node(
+     libcdata_tree_node_t *node,
+     libcdata_tree_node_t **first_sub_node,
+     libcerror_error_t **error );
+
+int libcdata_internal_tree_node_set_first_sub_node(
+     libcdata_internal_tree_node_t *internal_node,
+     libcdata_tree_node_t *first_sub_node,
+     libcerror_error_t **error );
+
+LIBCDATA_EXTERN \
+int libcdata_tree_node_get_last_sub_node(
+     libcdata_tree_node_t *node,
+     libcdata_tree_node_t **last_sub_node,
+     libcerror_error_t **error );
+
+int libcdata_internal_tree_node_set_last_sub_node(
+     libcdata_internal_tree_node_t *internal_node,
+     libcdata_tree_node_t *last_sub_node,
+     libcerror_error_t **error );
+
 int libcdata_tree_node_get_sub_nodes(
      libcdata_tree_node_t *node,
      libcdata_tree_node_t **first_sub_node,
@@ -185,7 +207,7 @@ int libcdata_tree_node_set_sub_nodes(
 
 int libcdata_internal_tree_node_append_node(
      libcdata_internal_tree_node_t *internal_node,
-     libcdata_tree_node_t *sub_node,
+     libcdata_tree_node_t *node_to_append,
      libcerror_error_t **error );
 
 LIBCDATA_EXTERN \
@@ -200,14 +222,22 @@ int libcdata_tree_node_append_value(
      intptr_t *value,
      libcerror_error_t **error );
 
-int libcdata_internal_tree_node_insert_node(
+int libcdata_internal_tree_node_insert_node_find_sub_node(
      libcdata_internal_tree_node_t *internal_node,
-     libcdata_tree_node_t *sub_node,
+     intptr_t *value_to_insert,
      int (*value_compare_function)(
             intptr_t *first_value,
             intptr_t *second_value,
             libcerror_error_t **error ),
      uint8_t insert_flags,
+     int *sub_node_index,
+     libcdata_tree_node_t **sub_node,
+     libcerror_error_t **error );
+
+int libcdata_internal_tree_node_insert_node_before_sub_node(
+     libcdata_internal_tree_node_t *internal_node,
+     libcdata_tree_node_t *sub_node,
+     libcdata_tree_node_t *node_to_insert,
      libcerror_error_t **error );
 
 LIBCDATA_EXTERN \
@@ -241,7 +271,7 @@ int libcdata_tree_node_replace_node(
 LIBCDATA_EXTERN \
 int libcdata_tree_node_remove_node(
      libcdata_tree_node_t *node,
-     libcdata_tree_node_t *node_to_remove,
+     libcdata_tree_node_t *sub_node_to_remove,
      libcerror_error_t **error );
 
 LIBCDATA_EXTERN \

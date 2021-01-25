@@ -1,22 +1,22 @@
 /*
  * The list functions
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -1089,10 +1089,12 @@ int libfdata_list_set_element_by_index(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: element: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+		 "%s: element: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 		 function,
 		 element_index,
 		 element_file_index,
+		 element_offset,
+		 element_offset + element_size,
 		 element_offset,
 		 element_offset + element_size,
 		 element_size );
@@ -1116,9 +1118,11 @@ int libfdata_list_set_element_by_index(
 				return( -1 );
 			}
 			libcnotify_printf(
-			 "%s: element: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: element: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 element_index,
+			 mapped_range_offset,
+			 mapped_range_offset + mapped_range_size,
 			 mapped_range_offset,
 			 mapped_range_offset + mapped_range_size,
 			 mapped_range_size );
@@ -1126,7 +1130,8 @@ int libfdata_list_set_element_by_index(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	internal_list->current_element_index = element_index;
 
 	return( 1 );
@@ -1501,18 +1506,22 @@ int libfdata_list_append_element(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: element: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+		 "%s: element: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 		 function,
 		 *element_index,
 		 element_file_index,
 		 element_offset,
 		 element_offset + element_size,
+		 element_offset,
+		 element_offset + element_size,
 		 element_size );
 
 		libcnotify_printf(
-		 "%s: element: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+		 "%s: element: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 		 function,
 		 *element_index,
+		 mapped_offset,
+		 mapped_offset + element_size,
 		 mapped_offset,
 		 mapped_offset + element_size,
 		 element_size );
@@ -1520,7 +1529,8 @@ int libfdata_list_append_element(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	internal_list->current_element_index = *element_index;
 	internal_list->size                 += element_size;
 
@@ -1975,6 +1985,84 @@ int libfdata_list_is_element_set(
 
 /* Mapped range functions
  */
+
+/* Retrieves the mapped range of a specific element
+ * Returns 1 if successful or -1 on error
+ */
+int libfdata_list_get_element_mapped_range(
+     libfdata_list_t *list,
+     int element_index,
+     off64_t *mapped_range_offset,
+     size64_t *mapped_range_size,
+     libcerror_error_t **error )
+{
+	libfdata_internal_list_t *internal_list = NULL;
+	libfdata_mapped_range_t *mapped_range   = NULL;
+	static char *function                   = "libfdata_list_get_element_mapped_range";
+
+	if( list == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid list.",
+		 function );
+
+		return( -1 );
+	}
+	internal_list = (libfdata_internal_list_t *) list;
+
+	if( ( internal_list->flags & LIBFDATA_FLAG_CALCULATE_MAPPED_RANGES ) != 0 )
+	{
+		if( libfdata_list_calculate_mapped_ranges(
+		     internal_list,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to calculate mapped ranges.",
+			 function );
+
+			return( -1 );
+		}
+	}
+	if( libcdata_array_get_entry_by_index(
+	     internal_list->mapped_ranges_array,
+	     element_index,
+	     (intptr_t **) &mapped_range,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve entry: %d from mapped ranges array.",
+		 function,
+		 element_index );
+
+		return( -1 );
+	}
+	if( libfdata_mapped_range_get(
+	     mapped_range,
+	     mapped_range_offset,
+	     mapped_range_size,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to retrieve values from mapped range: %d.",
+		 function,
+		 element_index );
+
+		return( -1 );
+	}
+	return( 1 );
+}
 
 /* Retrieves the mapped offset
  * Returns 1 if successful, 0 if not set or -1 on error
@@ -2536,10 +2624,12 @@ int libfdata_list_set_element_by_index_with_mapped_size(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: element: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+		 "%s: element: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 		 function,
 		 element_index,
 		 element_file_index,
+		 element_offset,
+		 element_offset + element_size,
 		 element_offset,
 		 element_offset + element_size,
 		 element_size );
@@ -2563,9 +2653,11 @@ int libfdata_list_set_element_by_index_with_mapped_size(
 				return( -1 );
 			}
 			libcnotify_printf(
-			 "%s: element: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: element: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 element_index,
+			 mapped_range_offset,
+			 mapped_range_offset + mapped_range_size,
 			 mapped_range_offset,
 			 mapped_range_offset + mapped_range_size,
 			 mapped_range_size );
@@ -2573,7 +2665,8 @@ int libfdata_list_set_element_by_index_with_mapped_size(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	internal_list->current_element_index = element_index;
 
 	return( 1 );
@@ -2762,18 +2855,22 @@ int libfdata_list_append_element_with_mapped_size(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: element: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+		 "%s: element: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 		 function,
 		 *element_index,
 		 element_file_index,
 		 element_offset,
 		 element_offset + element_size,
+		 element_offset,
+		 element_offset + element_size,
 		 element_size );
 
 		libcnotify_printf(
-		 "%s: element: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+		 "%s: element: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 		 function,
 		 *element_index,
+		 mapped_offset,
+		 mapped_offset + mapped_size,
 		 mapped_offset,
 		 mapped_offset + mapped_size,
 		 mapped_size );
@@ -2781,7 +2878,8 @@ int libfdata_list_append_element_with_mapped_size(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	internal_list->current_element_index = *element_index;
 	internal_list->size                 += mapped_size;
 
@@ -2937,7 +3035,7 @@ int libfdata_list_calculate_mapped_ranges(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: element: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: element: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 element_index,
 			 element_file_index,
@@ -2946,14 +3044,15 @@ int libfdata_list_calculate_mapped_ranges(
 			 element_size );
 
 			libcnotify_printf(
-			 "%s: element: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: element: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 element_index,
 			 mapped_offset,
 			 mapped_offset + mapped_size,
 			 mapped_size );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( libfdata_mapped_range_set(
 		     mapped_range,
 		     mapped_offset,
@@ -3082,8 +3181,9 @@ int libfdata_list_get_element_index_at_offset(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: requested offset: 0x%08" PRIx64 "\n",
+		 "%s: requested offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
 		 function,
+		 offset,
 		 offset );
 	}
 #endif
@@ -3184,9 +3284,11 @@ int libfdata_list_get_element_index_at_offset(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: element: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: element: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 search_element_index,
+			 mapped_range_start_offset,
+			 mapped_range_end_offset,
 			 mapped_range_start_offset,
 			 mapped_range_end_offset,
 			 mapped_range_size );
@@ -3268,9 +3370,11 @@ int libfdata_list_get_element_index_at_offset(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				 "%s: element: %03d\tmapped range: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+				 "%s: element: %03d\tmapped range: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 				 function,
 				 search_element_index,
+				 mapped_range_start_offset,
+				 mapped_range_end_offset,
 				 mapped_range_start_offset,
 				 mapped_range_end_offset,
 				 mapped_range_size );
@@ -3349,15 +3453,18 @@ int libfdata_list_get_element_index_at_offset(
 				return( -1 );
 			}
 			libcnotify_printf(
-			 "%s: element: %03d\tfile index: %03d offset: 0x%08" PRIx64 " - 0x%08" PRIx64 " (size: %" PRIu64 ")\n",
+			 "%s: element: %03d\tfile index: %03d offset: %" PRIi64 " - %" PRIi64 " (0x%08" PRIx64 " - 0x%08" PRIx64 ") (size: %" PRIu64 ")\n",
 			 function,
 			 search_element_index,
 			 element_file_index,
 			 element_offset,
 			 element_offset + element_size,
+			 element_offset,
+			 element_offset + element_size,
 			 element_size );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		internal_list->current_element_index = search_element_index;
 
 		result = 1;
@@ -3451,8 +3558,9 @@ int libfdata_list_get_list_element_at_offset(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve element index at offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve element index at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 offset,
 		 offset );
 
 		return( -1 );
@@ -3535,8 +3643,9 @@ int libfdata_list_get_element_at_offset(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve element index at offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve element index at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 offset,
 		 offset );
 
 		return( -1 );
@@ -3590,11 +3699,11 @@ int libfdata_list_get_element_at_offset(
 int libfdata_list_cache_element_value(
      libfdata_list_t *list,
      libfdata_cache_t *cache,
-     int element_index,
+     int element_index LIBFDATA_ATTRIBUTE_UNUSED,
      int element_file_index,
-     off64_t element_offset,
-     size64_t element_size,
-     uint32_t element_flags,
+     off64_t element_data_offset,
+     size64_t element_data_size LIBFDATA_ATTRIBUTE_UNUSED,
+     uint32_t element_data_flags LIBFDATA_ATTRIBUTE_UNUSED,
      int64_t element_timestamp,
      intptr_t *element_value,
      int (*free_element_value)(
@@ -3603,10 +3712,11 @@ int libfdata_list_cache_element_value(
      uint8_t write_flags,
      libcerror_error_t **error )
 {
-	libfdata_internal_list_t *internal_list = NULL;
-	static char *function                   = "libfdata_list_cache_element_value";
-	int cache_entry_index                   = -1;
-	int number_of_cache_entries             = 0;
+	static char *function = "libfdata_list_cache_element_value";
+
+	LIBFDATA_UNREFERENCED_PARAMETER( element_index )
+	LIBFDATA_UNREFERENCED_PARAMETER( element_data_size )
+	LIBFDATA_UNREFERENCED_PARAMETER( element_data_flags )
 
 	if( list == NULL )
 	{
@@ -3619,63 +3729,10 @@ int libfdata_list_cache_element_value(
 
 		return( -1 );
 	}
-	internal_list = (libfdata_internal_list_t *) list;
-
-	if( element_index < 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid element index value out of bounds.",
-		 function );
-
-		return( -1 );
-	}
-	if( libfcache_cache_get_number_of_entries(
+	if( libfcache_cache_set_value_by_identifier(
 	     (libfcache_cache_t *) cache,
-	     &number_of_cache_entries,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of cache entries.",
-		 function );
-
-		return( -1 );
-	}
-	if( number_of_cache_entries <= 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid number of cache entries value out of bounds.",
-		 function );
-
-		return( -1 );
-	}
-	if( internal_list->calculate_cache_entry_index == NULL )
-	{
-		cache_entry_index = element_index % number_of_cache_entries;
-	}
-	else
-	{
-		cache_entry_index = internal_list->calculate_cache_entry_index(
-		                     element_index,
-		                     element_file_index,
-		                     element_offset,
-		                     element_size,
-		                     element_flags,
-		                     number_of_cache_entries );
-	}
-	if( libfcache_cache_set_value_by_index(
-	     (libfcache_cache_t *) cache,
-	     cache_entry_index,
 	     element_file_index,
-	     element_offset,
+	     element_data_offset,
 	     element_timestamp,
 	     element_value,
 	     free_element_value,
@@ -3686,9 +3743,8 @@ int libfdata_list_cache_element_value(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to set value in cache entry: %d.",
-		 function,
-		 cache_entry_index );
+		 "%s: unable to set value in cache.",
+		 function );
 
 		return( -1 );
 	}
@@ -3710,18 +3766,19 @@ int libfdata_list_get_element_value(
 	libfcache_cache_value_t *cache_value    = NULL;
 	libfdata_internal_list_t *internal_list = NULL;
 	static char *function                   = "libfdata_list_get_element_value";
-	size64_t element_size                   = 0;
+	size64_t element_data_size              = 0;
         off64_t cache_value_offset              = (off64_t) -1;
-	off64_t element_offset                  = 0;
+	off64_t element_data_offset             = 0;
 	int64_t cache_value_timestamp           = 0;
 	int64_t element_timestamp               = 0;
-	uint32_t element_flags                  = 0;
-	int cache_entry_index                   = -1;
+	uint32_t element_data_flags             = 0;
 	int cache_value_file_index              = -1;
 	int element_file_index                  = -1;
-	int element_index                       = -1;
-	int number_of_cache_entries             = 0;
 	int result                              = 0;
+
+#if defined( HAVE_DEBUG_OUTPUT )
+	const char *hit_or_miss                 = NULL;
+#endif
 
 	if( list == NULL )
 	{
@@ -3750,9 +3807,9 @@ int libfdata_list_get_element_value(
 	if( libfdata_list_element_get_data_range(
 	     element,
 	     &element_file_index,
-	     &element_offset,
-	     &element_size,
-	     &element_flags,
+	     &element_data_offset,
+	     &element_data_size,
+	     &element_data_flags,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -3764,139 +3821,59 @@ int libfdata_list_get_element_value(
 
 		return( -1 );
 	}
-	if( libfcache_cache_get_number_of_entries(
-	     (libfcache_cache_t *) cache,
-	     &number_of_cache_entries,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of cache entries.",
-		 function );
-
-		return( -1 );
-	}
-	if( libfdata_list_element_get_element_index(
+	if( libfdata_list_element_get_timestamp(
 	     element,
-	     &element_index,
+	     &element_timestamp,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve element index from list element.",
-		 function );
-
-		return( -1 );
-	}
-	if( number_of_cache_entries <= 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid number of cache entries value out of bounds.",
+		 "%s: unable to retrieve time stamp from list element.",
 		 function );
 
 		return( -1 );
 	}
 	if( ( read_flags & LIBFDATA_READ_FLAG_IGNORE_CACHE ) == 0 )
 	{
-		if( internal_list->calculate_cache_entry_index == NULL )
-		{
-			cache_entry_index = element_index % number_of_cache_entries;
-		}
-		else
-		{
-			cache_entry_index = internal_list->calculate_cache_entry_index(
-			                     element_index,
-			                     element_file_index,
-			                     element_offset,
-			                     element_size,
-			                     element_flags,
-			                     number_of_cache_entries );
-		}
-		if( libfcache_cache_get_value_by_index(
-		     (libfcache_cache_t *) cache,
-		     cache_entry_index,
-		     &cache_value,
-		     error ) != 1 )
+		result = libfcache_cache_get_value_by_identifier(
+		          (libfcache_cache_t *) cache,
+		          element_file_index,
+		          element_data_offset,
+		          element_timestamp,
+		          &cache_value,
+		          error );
+
+		if( result == -1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve cache entry: %d from cache.",
-			 function,
-			 cache_entry_index );
+			 "%s: unable to retrieve value from cache.",
+			 function );
 
 			return( -1 );
-		}
-		if( cache_value != NULL )
-		{
-			if( libfdata_list_element_get_timestamp(
-			     element,
-			     &element_timestamp,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-				 "%s: unable to retrieve time stamp from list element.",
-				 function );
-
-				return( -1 );
-			}
-			if( libfcache_cache_value_get_identifier(
-			     cache_value,
-			     &cache_value_file_index,
-			     &cache_value_offset,
-			     &cache_value_timestamp,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-				 "%s: unable to retrieve cache value identifier.",
-				 function );
-
-				return( -1 );
-			}
-		}
-		if( ( element_file_index == cache_value_file_index )
-                 && ( element_offset == cache_value_offset )
-		 && ( element_timestamp == cache_value_timestamp ) )
-		{
-			result = 1;
 		}
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
 			if( result == 0 )
 			{
-				libcnotify_printf(
-				 "%s: cache: 0x%08" PRIjx " miss (%d out of %d)\n",
-				 function,
-				 (intptr_t) cache,
-				 cache_entry_index,
-				 number_of_cache_entries );
+				hit_or_miss = "miss";
 			}
 			else
 			{
-				libcnotify_printf(
-				 "%s: cache: 0x%08" PRIjx " hit (%d out of %d)\n",
-				 function,
-				 (intptr_t) cache,
-				 cache_entry_index,
-				 number_of_cache_entries );
+				hit_or_miss = "hit";
 			}
+			libcnotify_printf(
+			 "%s: cache: 0x%08" PRIjx " %s\n",
+			 function,
+			 (intptr_t) cache,
+			 hit_or_miss );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	if( result == 0 )
 	{
@@ -3906,9 +3883,9 @@ int libfdata_list_get_element_value(
 			libcnotify_printf(
 			 "%s: reading element data at offset: %" PRIi64 " (0x%08" PRIx64 ") of size: %" PRIu64 "\n",
 			 function,
-			 element_offset,
-			 element_offset,
-			 element_size );
+			 element_data_offset,
+			 element_data_offset,
+			 element_data_size );
 		}
 #endif
 		if( internal_list->read_element_data(
@@ -3917,9 +3894,9 @@ int libfdata_list_get_element_value(
 		     element,
 		     cache,
 		     element_file_index,
-		     element_offset,
-		     element_size,
-		     element_flags,
+		     element_data_offset,
+		     element_data_size,
+		     element_data_flags,
 		     read_flags,
 		     error ) != 1 )
 		{
@@ -3927,29 +3904,18 @@ int libfdata_list_get_element_value(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read element data at offset: 0x%08" PRIx64 ".",
+			 "%s: unable to read element data at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 			 function,
-			 element_offset );
+			 element_data_offset,
+			 element_data_offset );
 
 			return( -1 );
 		}
-		if( internal_list->calculate_cache_entry_index == NULL )
-		{
-			cache_entry_index = element_index % number_of_cache_entries;
-		}
-		else
-		{
-			cache_entry_index = internal_list->calculate_cache_entry_index(
-			                     element_index,
-			                     element_file_index,
-			                     element_offset,
-			                     element_size,
-			                     element_flags,
-			                     number_of_cache_entries );
-		}
-		if( libfcache_cache_get_value_by_index(
+		if( libfcache_cache_get_value_by_identifier(
 		     (libfcache_cache_t *) cache,
-		     cache_entry_index,
+		     element_file_index,
+		     element_data_offset,
+		     element_timestamp,
 		     &cache_value,
 		     error ) != 1 )
 		{
@@ -3957,47 +3923,29 @@ int libfdata_list_get_element_value(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve cache entry: %d from cache.",
-			 function,
-			 cache_entry_index );
+			 "%s: unable to retrieve value from cache.",
+			 function );
 
 			return( -1 );
 		}
-		if( cache_value != NULL )
+		if( libfcache_cache_value_get_identifier(
+		     cache_value,
+		     &cache_value_file_index,
+		     &cache_value_offset,
+		     &cache_value_timestamp,
+		     error ) != 1 )
 		{
-			if( libfdata_list_element_get_timestamp(
-			     element,
-			     &element_timestamp,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-				 "%s: unable to retrieve time stamp from list element.",
-				 function );
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve cache value identifier.",
+			 function );
 
-				return( -1 );
-			}
-			if( libfcache_cache_value_get_identifier(
-			     cache_value,
-			     &cache_value_file_index,
-			     &cache_value_offset,
-			     &cache_value_timestamp,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-				 "%s: unable to retrieve cache value identifier.",
-				 function );
-
-				return( -1 );
-			}
+			return( -1 );
 		}
 		if( ( element_file_index != cache_value_file_index )
-		 || ( element_offset != cache_value_offset )
+		 || ( element_data_offset != cache_value_offset )
 		 || ( element_timestamp != cache_value_timestamp ) )
 		{
 			libcerror_error_set(
@@ -4138,8 +4086,9 @@ int libfdata_list_get_element_value_at_offset(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve element at offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve element at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 offset,
 		 offset );
 
 		return( -1 );
@@ -4189,22 +4138,32 @@ int libfdata_list_set_element_value(
      uint8_t write_flags,
      libcerror_error_t **error )
 {
-	static char *function     = "libfdata_list_set_element_value";
-	size64_t element_size     = 0;
-	off64_t element_offset    = 0;
-	int64_t element_timestamp = 0;
-	uint32_t element_flags    = 0;
-	int element_file_index    = -1;
-	int element_index         = -1;
+	static char *function       = "libfdata_list_set_element_value";
+	size64_t element_data_size  = 0;
+	off64_t element_data_offset = 0;
+	int64_t element_timestamp   = 0;
+	uint32_t element_data_flags = 0;
+	int element_file_index      = -1;
 
 	LIBFDATA_UNREFERENCED_PARAMETER( file_io_handle )
 
+	if( list == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid list.",
+		 function );
+
+		return( -1 );
+	}
 	if( libfdata_list_element_get_data_range(
 	     element,
 	     &element_file_index,
-	     &element_offset,
-	     &element_size,
-	     &element_flags,
+	     &element_data_offset,
+	     &element_data_size,
+	     &element_data_flags,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -4212,20 +4171,6 @@ int libfdata_list_set_element_value(
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve data range from list element.",
-		 function );
-
-		return( -1 );
-	}
-	if( libfdata_list_element_get_element_index(
-	     element,
-	     &element_index,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve element index from list element.",
 		 function );
 
 		return( -1 );
@@ -4244,14 +4189,10 @@ int libfdata_list_set_element_value(
 
 		return( -1 );
 	}
-	if( libfdata_list_cache_element_value(
-	     list,
-	     cache,
-	     element_index,
+	if( libfcache_cache_set_value_by_identifier(
+	     (libfcache_cache_t *) cache,
 	     element_file_index,
-	     element_offset,
-	     element_size,
-	     element_flags,
+	     element_data_offset,
 	     element_timestamp,
 	     element_value,
 	     free_element_value,
@@ -4262,7 +4203,7 @@ int libfdata_list_set_element_value(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-		 "%s: unable to cache element value.",
+		 "%s: unable to set value in cache.",
 		 function );
 
 		return( -1 );
@@ -4387,8 +4328,9 @@ int libfdata_list_set_element_value_at_offset(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve element at offset: 0x%08" PRIx64 ".",
+		 "%s: unable to retrieve element at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 		 function,
+		 offset,
 		 offset );
 
 		return( -1 );

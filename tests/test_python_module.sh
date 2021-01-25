@@ -1,14 +1,14 @@
 #!/bin/bash
 # Tests Python module functions and types.
 #
-# Version: 20181221
+# Version: 20200705
 
 EXIT_SUCCESS=0;
 EXIT_FAILURE=1;
 EXIT_IGNORE=77;
 
 TEST_FUNCTIONS="support";
-TEST_FUNCTIONS_WITH_INPUT="file read";
+TEST_FUNCTIONS_WITH_INPUT="file";
 OPTION_SETS="";
 
 TEST_TOOL_DIRECTORY=".";
@@ -36,7 +36,7 @@ test_python_function_with_input()
 
 	if ! test -d "input";
 	then
-		echo "Test input directory: input not found.";
+		echo "Test input directory not found.";
 
 		return ${EXIT_IGNORE};
 	fi
@@ -44,7 +44,7 @@ test_python_function_with_input()
 
 	if test ${RESULT} -eq ${EXIT_SUCCESS};
 	then
-		echo "No files or directories found in the test input directory: input";
+		echo "No files or directories found in the test input directory";
 
 		return ${EXIT_IGNORE};
 	fi
@@ -87,7 +87,7 @@ test_python_function_with_input()
 				fi
 			done
 		else
-			for INPUT_FILE in `ls -1 ${TEST_SET_INPUT_DIRECTORY}/${INPUT_GLOB}`;
+			for INPUT_FILE in `ls -1d ${TEST_SET_INPUT_DIRECTORY}/${INPUT_GLOB}`;
 			do
 				run_test_on_input_file_with_options "${TEST_SET_DIRECTORY}" "${TEST_DESCRIPTION}" "default" "${OPTION_SETS}" "${TEST_SCRIPT}" "${INPUT_FILE}";
 				RESULT=$?;
@@ -109,7 +109,7 @@ test_python_function_with_input()
 	return ${RESULT};
 }
 
-if ! test -z ${SKIP_PYTHON_TESTS};
+if test -n "${SKIP_PYTHON_TESTS}";
 then
 	exit ${EXIT_IGNORE};
 fi

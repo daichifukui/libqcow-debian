@@ -1,22 +1,22 @@
 /*
  * Library file type test program
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -30,16 +30,36 @@
 #include <stdlib.h>
 #endif
 
+#if defined( TIME_WITH_SYS_TIME )
+#include <sys/time.h>
+#include <time.h>
+#elif defined( HAVE_SYS_TIME_H )
+#include <sys/time.h>
+#else
+#include <time.h>
+#endif
+
 #include "qcow_test_functions.h"
 #include "qcow_test_getopt.h"
 #include "qcow_test_libbfio.h"
 #include "qcow_test_libcerror.h"
+#include "qcow_test_libcpath.h"
 #include "qcow_test_libqcow.h"
 #include "qcow_test_macros.h"
 #include "qcow_test_memory.h"
-#include "qcow_test_unused.h"
+#include "qcow_test_rwlock.h"
 
 #include "../libqcow/libqcow_file.h"
+
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER ) && SIZEOF_WCHAR_T != 2 && SIZEOF_WCHAR_T != 4
+#error Unsupported size of wchar_t
+#endif
+
+/* Define to make qcow_test_file generate verbose output
+#define QCOW_TEST_FILE_VERBOSE
+ */
+
+#define QCOW_TEST_FILE_READ_BUFFER_SIZE	4096
 
 #if !defined( LIBQCOW_HAVE_BFIO )
 
@@ -56,14 +76,6 @@ int libqcow_file_open_file_io_handle(
      libqcow_error_t **error );
 
 #endif /* !defined( LIBQCOW_HAVE_BFIO ) */
-
-#if defined( HAVE_WIDE_SYSTEM_CHARACTER ) && SIZEOF_WCHAR_T != 2 && SIZEOF_WCHAR_T != 4
-#error Unsupported size of wchar_t
-#endif
-
-/* Define to make qcow_test_file generate verbose output
-#define QCOW_TEST_FILE_VERBOSE
- */
 
 /* Creates and opens a source file
  * Returns 1 if successful or -1 on error
@@ -168,6 +180,272 @@ on_error:
 		libqcow_file_free(
 		 file,
 		 NULL );
+	}
+	return( -1 );
+}
+
+/* Opens the parent input file
+ * Returns 1 if successful, 0 if no parent file or -1 on error
+ */
+int qcow_test_file_open_parent_file(
+     libqcow_file_t **parent_file,
+     const system_character_t *source,
+     libqcow_file_t *file,
+     libcerror_error_t **error )
+{
+	system_character_t *backing_file_path = NULL;
+	system_character_t *backing_filename  = NULL;
+	system_character_t *basename_end      = NULL;
+	static char *function                 = "qcow_test_file_open_parent_file";
+	size_t backing_basename_length        = 0;
+	size_t backing_file_path_size         = 0;
+	size_t backing_filename_size          = 0;
+	size_t basename_length                = 0;
+	size_t source_length                  = 0;
+	int result                            = 0;
+
+	if( parent_file == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid parent file.",
+		 function );
+
+		return( -1 );
+	}
+	if( source == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid source.",
+		 function );
+
+		return( -1 );
+	}
+	source_length = system_string_length(
+	                 source );
+
+	basename_end = system_string_search_character_reverse(
+	                source,
+	                (system_character_t) LIBCPATH_SEPARATOR,
+	                source_length + 1 );
+
+	if( basename_end != NULL )
+	{
+		basename_length = (size_t) ( basename_end - source );
+	}
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = libqcow_file_get_utf16_backing_filename_size(
+		  file,
+		  &backing_filename_size,
+		  error );
+#else
+	result = libqcow_file_get_utf8_backing_filename_size(
+		  file,
+		  &backing_filename_size,
+		  error );
+#endif
+	if( result == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve backing filename size.",
+		 function );
+
+		goto on_error;
+	}
+	else if( result == 0 )
+	{
+		return( 0 );
+	}
+	if( backing_filename_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing backing filename.",
+		 function );
+
+		goto on_error;
+	}
+	if( backing_filename_size > (size_t) ( SSIZE_MAX / sizeof( system_character_t ) ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid backing filename size value exceeds maximum.",
+		 function );
+
+		goto on_error;
+	}
+	backing_filename = system_string_allocate(
+	                    backing_filename_size );
+
+	if( backing_filename == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+		 "%s: unable to create backing filename string.",
+		 function );
+
+		goto on_error;
+	}
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = libqcow_file_get_utf16_backing_filename(
+		  file,
+		  (uint16_t *) backing_filename,
+		  backing_filename_size,
+		  error );
+#else
+	result = libqcow_file_get_utf8_backing_filename(
+		  file,
+		  (uint8_t *) backing_filename,
+		  backing_filename_size,
+		  error );
+#endif
+	if( result != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve backing filename.",
+		 function );
+
+		goto on_error;
+	}
+	if( basename_length == 0 )
+	{
+		backing_file_path      = &( backing_filename[ backing_basename_length ] );
+		backing_file_path_size = backing_filename_size - ( backing_basename_length + 1 );
+	}
+	else
+	{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+		if( libcpath_path_join_wide(
+		     &backing_file_path,
+		     &backing_file_path_size,
+		     source,
+		     basename_length,
+		     &( backing_filename[ backing_basename_length ] ),
+		     backing_filename_size - ( backing_basename_length + 1 ),
+		     error ) != 1 )
+#else
+		if( libcpath_path_join(
+		     &backing_file_path,
+		     &backing_file_path_size,
+		     source,
+		     basename_length,
+		     &( backing_filename[ backing_basename_length ] ),
+		     backing_filename_size - ( backing_basename_length + 1 ),
+		     error ) != 1 )
+#endif
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+			 "%s: unable to create backing file path.",
+			 function );
+
+			goto on_error;
+		}
+	}
+	if( libqcow_file_initialize(
+	     parent_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to initialize parent input file.",
+		 function );
+
+		goto on_error;
+	}
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	if( libqcow_file_open_wide(
+	     *parent_file,
+	     backing_file_path,
+	     LIBQCOW_OPEN_READ,
+	     error ) != 1 )
+#else
+	if( libqcow_file_open(
+	     *parent_file,
+	     backing_file_path,
+	     LIBQCOW_OPEN_READ,
+	     error ) != 1 )
+#endif
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open parent input file: %" PRIs_SYSTEM ".",
+		 function,
+		 backing_file_path );
+
+		goto on_error;
+	}
+	if( libqcow_file_set_parent_file(
+	     file,
+	     *parent_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set parent input file.",
+		 function );
+
+		goto on_error;
+	}
+	if( ( basename_length != 0 )
+	 && ( backing_file_path != NULL ) )
+	{
+		memory_free(
+		 backing_file_path );
+
+		backing_file_path = NULL;
+	}
+	if( backing_filename != NULL )
+	{
+		memory_free(
+		 backing_filename );
+
+		backing_filename = NULL;
+	}
+	return( 1 );
+
+on_error:
+	if( *parent_file != NULL )
+	{
+		libqcow_file_free(
+		 parent_file,
+		 NULL );
+	}
+	if( ( basename_length != 0 )
+	 && ( backing_file_path != NULL ) )
+	{
+		memory_free(
+		 backing_file_path );
+	}
+	if( backing_filename != NULL )
+	{
+		memory_free(
+		 backing_filename );
 	}
 	return( -1 );
 }
@@ -891,13 +1169,13 @@ int qcow_test_file_open_file_io_handle(
 	 result,
 	 1 );
 
-        QCOW_TEST_ASSERT_IS_NOT_NULL(
-         "file_io_handle",
-         file_io_handle );
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
 
-        QCOW_TEST_ASSERT_IS_NULL(
-         "error",
-         error );
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	string_length = system_string_length(
 	                 source );
@@ -920,9 +1198,9 @@ int qcow_test_file_open_file_io_handle(
 	 result,
 	 1 );
 
-        QCOW_TEST_ASSERT_IS_NULL(
-         "error",
-         error );
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libqcow_file_initialize(
 	          &file,
@@ -1090,12 +1368,12 @@ int qcow_test_file_open_file_io_handle(
 	 1 );
 
 	QCOW_TEST_ASSERT_IS_NULL(
-         "file_io_handle",
-         file_io_handle );
+	 "file_io_handle",
+	 file_io_handle );
 
-        QCOW_TEST_ASSERT_IS_NULL(
-         "error",
-         error );
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	return( 1 );
 
@@ -1381,19 +1659,81 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the libqcow_file_read_buffer function
+/* Tests the libqcow_file_is_locked function
  * Returns 1 if successful or 0 if not
  */
-int qcow_test_file_read_buffer(
+int qcow_test_file_is_locked(
      libqcow_file_t *file )
 {
-	uint8_t buffer[ 16 ];
-
 	libcerror_error_t *error = NULL;
-	size64_t media_size      = 0;
-	ssize_t read_count       = 0;
-	off64_t offset           = 0;
 	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libqcow_file_is_locked(
+	          file,
+	          &error );
+
+	QCOW_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libqcow_file_is_locked(
+	          NULL,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
+
+/* Tests the libqcow_internal_file_read_buffer_from_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int qcow_test_internal_file_read_buffer_from_file_io_handle(
+     libqcow_file_t *file )
+{
+	uint8_t buffer[ QCOW_TEST_FILE_READ_BUFFER_SIZE ];
+
+	libcerror_error_t *error      = NULL;
+	time_t timestamp              = 0;
+	size64_t media_size           = 0;
+	size64_t remaining_media_size = 0;
+	size_t read_size              = 0;
+	ssize_t read_count            = 0;
+	off64_t offset                = 0;
+	off64_t read_offset           = 0;
+	int number_of_tests           = 1024;
+	int random_number             = 0;
+	int result                    = 0;
+	int test_number               = 0;
 
 	/* Determine size
 	 */
@@ -1430,23 +1770,30 @@ int qcow_test_file_read_buffer(
 
 	/* Test regular cases
 	 */
-	if( media_size > 16 )
+	read_size = QCOW_TEST_FILE_READ_BUFFER_SIZE;
+
+	if( media_size < QCOW_TEST_FILE_READ_BUFFER_SIZE )
 	{
-		read_count = libqcow_file_read_buffer(
-		              file,
-		              buffer,
-		              16,
-		              &error );
+		read_size = (size_t) media_size;
+	}
+	read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
+	              (libqcow_internal_file_t *) file,
+	              ( (libqcow_internal_file_t *) file )->file_io_handle,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              &error );
 
-		QCOW_TEST_ASSERT_EQUAL_SSIZE(
-		 "read_count",
-		 read_count,
-		 (ssize_t) 16 );
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) read_size );
 
-		QCOW_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
+	if( media_size > 8 )
+	{
 		/* Set offset to media_size - 8
 		 */
 		offset = libqcow_file_seek_offset(
@@ -1466,10 +1813,11 @@ int qcow_test_file_read_buffer(
 
 		/* Read buffer on media_size boundary
 		 */
-		read_count = libqcow_file_read_buffer(
-		              file,
+		read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
+		              (libqcow_internal_file_t *) file,
+		              ( (libqcow_internal_file_t *) file )->file_io_handle,
 		              buffer,
-		              16,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 		              &error );
 
 		QCOW_TEST_ASSERT_EQUAL_SSIZE(
@@ -1483,10 +1831,11 @@ int qcow_test_file_read_buffer(
 
 		/* Read buffer beyond media_size boundary
 		 */
-		read_count = libqcow_file_read_buffer(
-		              file,
+		read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
+		              (libqcow_internal_file_t *) file,
+		              ( (libqcow_internal_file_t *) file )->file_io_handle,
 		              buffer,
-		              16,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 		              &error );
 
 		QCOW_TEST_ASSERT_EQUAL_SSIZE(
@@ -1497,30 +1846,142 @@ int qcow_test_file_read_buffer(
 		QCOW_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+	}
+	/* Stress test read buffer
+	 */
+	timestamp = time(
+	             NULL );
 
-		/* Reset offset to 0
-		 */
-		offset = libqcow_file_seek_offset(
-		          file,
-		          0,
-		          SEEK_SET,
-		          &error );
+	srand(
+	 (unsigned int) timestamp );
 
-		QCOW_TEST_ASSERT_EQUAL_INT64(
-		 "offset",
-		 offset,
-		 (int64_t) 0 );
+	offset = libqcow_file_seek_offset(
+	          file,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	remaining_media_size = media_size;
+
+	for( test_number = 0;
+	     test_number < number_of_tests;
+	     test_number++ )
+	{
+		random_number = rand();
+
+		QCOW_TEST_ASSERT_GREATER_THAN_INT(
+		 "random_number",
+		 random_number,
+		 -1 );
+
+		read_size = (size_t) random_number % QCOW_TEST_FILE_READ_BUFFER_SIZE;
+
+#if defined( QCOW_TEST_FILE_VERBOSE )
+		fprintf(
+		 stdout,
+		 "libqcow_file_read_buffer: at offset: %" PRIi64 " (0x%08" PRIx64 ") of size: %" PRIzd "\n",
+		 read_offset,
+		 read_offset,
+		 read_size );
+#endif
+		read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
+		              (libqcow_internal_file_t *) file,
+		              ( (libqcow_internal_file_t *) file )->file_io_handle,
+		              buffer,
+		              read_size,
+		              &error );
+
+		if( read_size > remaining_media_size )
+		{
+			read_size = (size_t) remaining_media_size;
+		}
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) read_size );
 
 		QCOW_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+
+		read_offset += read_count;
+
+		result = libqcow_file_get_offset(
+		          file,
+		          &offset,
+		          &error );
+
+		QCOW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		QCOW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 offset,
+		 read_offset );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		remaining_media_size -= read_count;
+
+		if( remaining_media_size == 0 )
+		{
+			offset = libqcow_file_seek_offset(
+			          file,
+			          0,
+			          SEEK_SET,
+			          &error );
+
+			QCOW_TEST_ASSERT_EQUAL_INT64(
+			 "offset",
+			 offset,
+			 (int64_t) 0 );
+
+			QCOW_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			read_offset = 0;
+
+			remaining_media_size = media_size;
+		}
 	}
+	/* Reset offset to 0
+	 */
+	offset = libqcow_file_seek_offset(
+	          file,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
-	read_count = libqcow_file_read_buffer(
+	read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
 	              NULL,
+	              ( (libqcow_internal_file_t *) file )->file_io_handle,
 	              buffer,
-	              16,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 	              &error );
 
 	QCOW_TEST_ASSERT_EQUAL_SSIZE(
@@ -1535,10 +1996,11 @@ int qcow_test_file_read_buffer(
 	libcerror_error_free(
 	 &error );
 
-	read_count = libqcow_file_read_buffer(
-	              file,
+	read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
+	              (libqcow_internal_file_t *) file,
+	              ( (libqcow_internal_file_t *) file )->file_io_handle,
 	              NULL,
-	              16,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 	              &error );
 
 	QCOW_TEST_ASSERT_EQUAL_SSIZE(
@@ -1553,8 +2015,9 @@ int qcow_test_file_read_buffer(
 	libcerror_error_free(
 	 &error );
 
-	read_count = libqcow_file_read_buffer(
-	              file,
+	read_count = libqcow_internal_file_read_buffer_from_file_io_handle(
+	              (libqcow_internal_file_t *) file,
+	              ( (libqcow_internal_file_t *) file )->file_io_handle,
 	              buffer,
 	              (size_t) SSIZE_MAX + 1,
 	              &error );
@@ -1582,18 +2045,412 @@ on_error:
 	return( 0 );
 }
 
+#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+
+/* Tests the libqcow_file_read_buffer function
+ * Returns 1 if successful or 0 if not
+ */
+int qcow_test_file_read_buffer(
+     libqcow_file_t *file )
+{
+	uint8_t buffer[ QCOW_TEST_FILE_READ_BUFFER_SIZE ];
+
+	libcerror_error_t *error      = NULL;
+	time_t timestamp              = 0;
+	size64_t media_size           = 0;
+	size64_t remaining_media_size = 0;
+	size_t read_size              = 0;
+	ssize_t read_count            = 0;
+	off64_t offset                = 0;
+	off64_t read_offset           = 0;
+	int number_of_tests           = 1024;
+	int random_number             = 0;
+	int result                    = 0;
+	int test_number               = 0;
+
+	/* Determine size
+	 */
+	result = libqcow_file_get_media_size(
+	          file,
+	          &media_size,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Reset offset to 0
+	 */
+	offset = libqcow_file_seek_offset(
+	          file,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	read_size = QCOW_TEST_FILE_READ_BUFFER_SIZE;
+
+	if( media_size < QCOW_TEST_FILE_READ_BUFFER_SIZE )
+	{
+		read_size = (size_t) media_size;
+	}
+	read_count = libqcow_file_read_buffer(
+	              file,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) read_size );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	if( media_size > 8 )
+	{
+		/* Set offset to media_size - 8
+		 */
+		offset = libqcow_file_seek_offset(
+		          file,
+		          -8,
+		          SEEK_END,
+		          &error );
+
+		QCOW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 offset,
+		 (int64_t) media_size - 8 );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Read buffer on media_size boundary
+		 */
+		read_count = libqcow_file_read_buffer(
+		              file,
+		              buffer,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+		              &error );
+
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 8 );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Read buffer beyond media_size boundary
+		 */
+		read_count = libqcow_file_read_buffer(
+		              file,
+		              buffer,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+		              &error );
+
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 0 );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	/* Stress test read buffer
+	 */
+	timestamp = time(
+	             NULL );
+
+	srand(
+	 (unsigned int) timestamp );
+
+	offset = libqcow_file_seek_offset(
+	          file,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	remaining_media_size = media_size;
+
+	for( test_number = 0;
+	     test_number < number_of_tests;
+	     test_number++ )
+	{
+		random_number = rand();
+
+		QCOW_TEST_ASSERT_GREATER_THAN_INT(
+		 "random_number",
+		 random_number,
+		 -1 );
+
+		read_size = (size_t) random_number % QCOW_TEST_FILE_READ_BUFFER_SIZE;
+
+#if defined( QCOW_TEST_FILE_VERBOSE )
+		fprintf(
+		 stdout,
+		 "libqcow_file_read_buffer: at offset: %" PRIi64 " (0x%08" PRIx64 ") of size: %" PRIzd "\n",
+		 read_offset,
+		 read_offset,
+		 read_size );
+#endif
+		read_count = libqcow_file_read_buffer(
+		              file,
+		              buffer,
+		              read_size,
+		              &error );
+
+		if( read_size > remaining_media_size )
+		{
+			read_size = (size_t) remaining_media_size;
+		}
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) read_size );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		read_offset += read_count;
+
+		result = libqcow_file_get_offset(
+		          file,
+		          &offset,
+		          &error );
+
+		QCOW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		QCOW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 offset,
+		 read_offset );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		remaining_media_size -= read_count;
+
+		if( remaining_media_size == 0 )
+		{
+			offset = libqcow_file_seek_offset(
+			          file,
+			          0,
+			          SEEK_SET,
+			          &error );
+
+			QCOW_TEST_ASSERT_EQUAL_INT64(
+			 "offset",
+			 offset,
+			 (int64_t) 0 );
+
+			QCOW_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			read_offset = 0;
+
+			remaining_media_size = media_size;
+		}
+	}
+	/* Reset offset to 0
+	 */
+	offset = libqcow_file_seek_offset(
+	          file,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	QCOW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	read_count = libqcow_file_read_buffer(
+	              NULL,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libqcow_file_read_buffer(
+	              file,
+	              NULL,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libqcow_file_read_buffer(
+	              file,
+	              buffer,
+	              (size_t) SSIZE_MAX + 1,
+	              &error );
+
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_QCOW_TEST_RWLOCK )
+
+	/* Test libqcow_file_read_buffer with pthread_rwlock_wrlock failing in libcthreads_read_write_lock_grab_for_write
+	 */
+	qcow_test_pthread_rwlock_wrlock_attempts_before_fail = 0;
+
+	read_count = libqcow_file_read_buffer(
+	              file,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              &error );
+
+	if( qcow_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libqcow_file_read_buffer with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write
+	 */
+	qcow_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+
+	read_count = libqcow_file_read_buffer(
+	              file,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              &error );
+
+	if( qcow_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_QCOW_TEST_RWLOCK ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libqcow_file_read_buffer_at_offset function
  * Returns 1 if successful or 0 if not
  */
 int qcow_test_file_read_buffer_at_offset(
      libqcow_file_t *file )
 {
-	uint8_t buffer[ 16 ];
+	uint8_t buffer[ QCOW_TEST_FILE_READ_BUFFER_SIZE ];
 
-	libcerror_error_t *error = NULL;
-	size64_t media_size      = 0;
-	ssize_t read_count       = 0;
-	int result               = 0;
+	libcerror_error_t *error      = NULL;
+	time_t timestamp              = 0;
+	size64_t media_size           = 0;
+	size64_t remaining_media_size = 0;
+	size_t read_size              = 0;
+	ssize_t read_count            = 0;
+	off64_t offset                = 0;
+	off64_t read_offset           = 0;
+	int number_of_tests           = 1024;
+	int random_number             = 0;
+	int result                    = 0;
+	int test_number               = 0;
 
 	/* Determine size
 	 */
@@ -1613,30 +2470,36 @@ int qcow_test_file_read_buffer_at_offset(
 
 	/* Test regular cases
 	 */
-	if( media_size > 16 )
+	read_size = QCOW_TEST_FILE_READ_BUFFER_SIZE;
+
+	if( media_size < QCOW_TEST_FILE_READ_BUFFER_SIZE )
 	{
-		read_count = libqcow_file_read_buffer_at_offset(
-		              file,
-		              buffer,
-		              16,
-		              0,
-		              &error );
+		read_size = (size_t) media_size;
+	}
+	read_count = libqcow_file_read_buffer_at_offset(
+	              file,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              0,
+	              &error );
 
-		QCOW_TEST_ASSERT_EQUAL_SSIZE(
-		 "read_count",
-		 read_count,
-		 (ssize_t) 16 );
+	QCOW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) read_size );
 
-		QCOW_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
+	QCOW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
+	if( media_size > 8 )
+	{
 		/* Read buffer on media_size boundary
 		 */
 		read_count = libqcow_file_read_buffer_at_offset(
 		              file,
 		              buffer,
-		              16,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 		              media_size - 8,
 		              &error );
 
@@ -1654,7 +2517,7 @@ int qcow_test_file_read_buffer_at_offset(
 		read_count = libqcow_file_read_buffer_at_offset(
 		              file,
 		              buffer,
-		              16,
+		              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 		              media_size + 8,
 		              &error );
 
@@ -1667,12 +2530,88 @@ int qcow_test_file_read_buffer_at_offset(
 		 "error",
 		 error );
 	}
+	/* Stress test read buffer
+	 */
+	timestamp = time(
+	             NULL );
+
+	srand(
+	 (unsigned int) timestamp );
+
+	for( test_number = 0;
+	     test_number < number_of_tests;
+	     test_number++ )
+	{
+		random_number = rand();
+
+		QCOW_TEST_ASSERT_GREATER_THAN_INT(
+		 "random_number",
+		 random_number,
+		 -1 );
+
+		if( media_size > 0 )
+		{
+			read_offset = (off64_t) random_number % media_size;
+		}
+		read_size = (size_t) random_number % QCOW_TEST_FILE_READ_BUFFER_SIZE;
+
+#if defined( QCOW_TEST_FILE_VERBOSE )
+		fprintf(
+		 stdout,
+		 "libqcow_file_read_buffer_at_offset: at offset: %" PRIi64 " (0x%08" PRIx64 ") of size: %" PRIzd "\n",
+		 read_offset,
+		 read_offset,
+		 read_size );
+#endif
+		read_count = libqcow_file_read_buffer_at_offset(
+		              file,
+		              buffer,
+		              read_size,
+		              read_offset,
+		              &error );
+
+		remaining_media_size = media_size - read_offset;
+
+		if( read_size > remaining_media_size )
+		{
+			read_size = (size_t) remaining_media_size;
+		}
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) read_size );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		read_offset += read_count;
+
+		result = libqcow_file_get_offset(
+		          file,
+		          &offset,
+		          &error );
+
+		QCOW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		QCOW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 offset,
+		 read_offset );
+
+		QCOW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
 	/* Test error cases
 	 */
 	read_count = libqcow_file_read_buffer_at_offset(
 	              NULL,
 	              buffer,
-	              16,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 	              0,
 	              &error );
 
@@ -1691,7 +2630,7 @@ int qcow_test_file_read_buffer_at_offset(
 	read_count = libqcow_file_read_buffer_at_offset(
 	              file,
 	              NULL,
-	              16,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 	              0,
 	              &error );
 
@@ -1729,7 +2668,7 @@ int qcow_test_file_read_buffer_at_offset(
 	read_count = libqcow_file_read_buffer_at_offset(
 	              file,
 	              buffer,
-	              16,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
 	              -1,
 	              &error );
 
@@ -1744,6 +2683,68 @@ int qcow_test_file_read_buffer_at_offset(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_QCOW_TEST_RWLOCK )
+
+	/* Test libqcow_file_read_buffer_at_offset with pthread_rwlock_wrlock failing in libcthreads_read_write_lock_grab_for_write
+	 */
+	qcow_test_pthread_rwlock_wrlock_attempts_before_fail = 0;
+
+	read_count = libqcow_file_read_buffer_at_offset(
+	              file,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              0,
+	              &error );
+
+	if( qcow_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libqcow_file_read_buffer_at_offset with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write
+	 */
+	qcow_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+
+	read_count = libqcow_file_read_buffer_at_offset(
+	              file,
+	              buffer,
+	              QCOW_TEST_FILE_READ_BUFFER_SIZE,
+	              0,
+	              &error );
+
+	if( qcow_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_QCOW_TEST_RWLOCK ) */
 
 	return( 1 );
 
@@ -1918,6 +2919,66 @@ int qcow_test_file_seek_offset(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_QCOW_TEST_RWLOCK )
+
+	/* Test libqcow_file_seek_offset with pthread_rwlock_wrlock failing in libcthreads_read_write_lock_grab_for_write
+	 */
+	qcow_test_pthread_rwlock_wrlock_attempts_before_fail = 0;
+
+	offset = libqcow_file_seek_offset(
+	          file,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	if( qcow_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 (int64_t) offset,
+		 (int64_t) -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libqcow_file_seek_offset with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write
+	 */
+	qcow_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+
+	offset = libqcow_file_seek_offset(
+	          file,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	if( qcow_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 (int64_t) offset,
+		 (int64_t) -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_QCOW_TEST_RWLOCK ) */
+
 	return( 1 );
 
 on_error:
@@ -1937,7 +2998,6 @@ int qcow_test_file_get_offset(
 {
 	libcerror_error_t *error = NULL;
 	off64_t offset           = 0;
-	int offset_is_set        = 0;
 	int result               = 0;
 
 	/* Test regular cases
@@ -1947,16 +3007,14 @@ int qcow_test_file_get_offset(
 	          &offset,
 	          &error );
 
-	QCOW_TEST_ASSERT_NOT_EQUAL_INT(
+	QCOW_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
 
 	QCOW_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-
-	offset_is_set = result;
 
 	/* Test error cases
 	 */
@@ -1977,13 +3035,40 @@ int qcow_test_file_get_offset(
 	libcerror_error_free(
 	 &error );
 
-	if( offset_is_set != 0 )
-	{
-		result = libqcow_file_get_offset(
-		          file,
-		          NULL,
-		          &error );
+	result = libqcow_file_get_offset(
+	          file,
+	          NULL,
+	          &error );
 
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_QCOW_TEST_RWLOCK )
+
+	/* Test libqcow_file_get_offset with pthread_rwlock_rdlock failing in libcthreads_read_write_lock_grab_for_read
+	 */
+	qcow_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+
+	result = libqcow_file_get_offset(
+	          file,
+	          &offset,
+	          &error );
+
+	if( qcow_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
 		QCOW_TEST_ASSERT_EQUAL_INT(
 		 "result",
 		 result,
@@ -1996,6 +3081,35 @@ int qcow_test_file_get_offset(
 		libcerror_error_free(
 		 &error );
 	}
+	/* Test libqcow_file_get_offset with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_read
+	 */
+	qcow_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+
+	result = libqcow_file_get_offset(
+	          file,
+	          &offset,
+	          &error );
+
+	if( qcow_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_QCOW_TEST_RWLOCK ) */
+
 	return( 1 );
 
 on_error:
@@ -2015,7 +3129,6 @@ int qcow_test_file_get_media_size(
 {
 	libcerror_error_t *error = NULL;
 	size64_t media_size      = 0;
-	int media_size_is_set    = 0;
 	int result               = 0;
 
 	/* Test regular cases
@@ -2025,16 +3138,14 @@ int qcow_test_file_get_media_size(
 	          &media_size,
 	          &error );
 
-	QCOW_TEST_ASSERT_NOT_EQUAL_INT(
+	QCOW_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
 
 	QCOW_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-
-	media_size_is_set = result;
 
 	/* Test error cases
 	 */
@@ -2055,13 +3166,40 @@ int qcow_test_file_get_media_size(
 	libcerror_error_free(
 	 &error );
 
-	if( media_size_is_set != 0 )
-	{
-		result = libqcow_file_get_media_size(
-		          file,
-		          NULL,
-		          &error );
+	result = libqcow_file_get_media_size(
+	          file,
+	          NULL,
+	          &error );
 
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_QCOW_TEST_RWLOCK )
+
+	/* Test libqcow_file_get_media_size with pthread_rwlock_rdlock failing in libcthreads_read_write_lock_grab_for_read
+	 */
+	qcow_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+
+	result = libqcow_file_get_media_size(
+	          file,
+	          &media_size,
+	          &error );
+
+	if( qcow_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
 		QCOW_TEST_ASSERT_EQUAL_INT(
 		 "result",
 		 result,
@@ -2074,6 +3212,35 @@ int qcow_test_file_get_media_size(
 		libcerror_error_free(
 		 &error );
 	}
+	/* Test libqcow_file_get_media_size with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_read
+	 */
+	qcow_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+
+	result = libqcow_file_get_media_size(
+	          file,
+	          &media_size,
+	          &error );
+
+	if( qcow_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		qcow_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		QCOW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		QCOW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_QCOW_TEST_RWLOCK ) */
+
 	return( 1 );
 
 on_error:
@@ -2091,10 +3258,9 @@ on_error:
 int qcow_test_file_get_format_version(
      libqcow_file_t *file )
 {
-	libcerror_error_t *error  = NULL;
-	uint32_t format_version   = 0;
-	int format_version_is_set = 0;
-	int result                = 0;
+	libcerror_error_t *error = NULL;
+	uint32_t format_version  = 0;
+	int result               = 0;
 
 	/* Test regular cases
 	 */
@@ -2103,16 +3269,14 @@ int qcow_test_file_get_format_version(
 	          &format_version,
 	          &error );
 
-	QCOW_TEST_ASSERT_NOT_EQUAL_INT(
+	QCOW_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
 
 	QCOW_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-
-	format_version_is_set = result;
 
 	/* Test error cases
 	 */
@@ -2133,25 +3297,23 @@ int qcow_test_file_get_format_version(
 	libcerror_error_free(
 	 &error );
 
-	if( format_version_is_set != 0 )
-	{
-		result = libqcow_file_get_format_version(
-		          file,
-		          NULL,
-		          &error );
+	result = libqcow_file_get_format_version(
+	          file,
+	          NULL,
+	          &error );
 
-		QCOW_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		QCOW_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		libcerror_error_free(
-		 &error );
-	}
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -2169,10 +3331,9 @@ on_error:
 int qcow_test_file_get_encryption_method(
      libqcow_file_t *file )
 {
-	libcerror_error_t *error     = NULL;
-	uint32_t encryption_method   = 0;
-	int encryption_method_is_set = 0;
-	int result                   = 0;
+	libcerror_error_t *error   = NULL;
+	uint32_t encryption_method = 0;
+	int result                 = 0;
 
 	/* Test regular cases
 	 */
@@ -2181,16 +3342,14 @@ int qcow_test_file_get_encryption_method(
 	          &encryption_method,
 	          &error );
 
-	QCOW_TEST_ASSERT_NOT_EQUAL_INT(
+	QCOW_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
 
 	QCOW_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-
-	encryption_method_is_set = result;
 
 	/* Test error cases
 	 */
@@ -2211,25 +3370,23 @@ int qcow_test_file_get_encryption_method(
 	libcerror_error_free(
 	 &error );
 
-	if( encryption_method_is_set != 0 )
-	{
-		result = libqcow_file_get_encryption_method(
-		          file,
-		          NULL,
-		          &error );
+	result = libqcow_file_get_encryption_method(
+	          file,
+	          NULL,
+	          &error );
 
-		QCOW_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	QCOW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
-		QCOW_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	QCOW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
-		libcerror_error_free(
-		 &error );
-	}
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -2255,6 +3412,7 @@ int main(
 {
 	libbfio_handle_t *file_io_handle    = NULL;
 	libcerror_error_t *error            = NULL;
+	libqcow_file_t *parent_file        = NULL;
 	libqcow_file_t *file                = NULL;
 	system_character_t *option_password = NULL;
 	system_character_t *source          = NULL;
@@ -2417,10 +3575,45 @@ int main(
 		 "error",
 		 error );
 
+		result = qcow_test_file_open_parent_file(
+		          &parent_file,
+		          source,
+		          file,
+		          &error );
+
+		QCOW_TEST_ASSERT_NOT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+	        QCOW_TEST_ASSERT_IS_NULL(
+	         "error",
+	         error );
+
 		QCOW_TEST_RUN_WITH_ARGS(
 		 "libqcow_file_signal_abort",
 		 qcow_test_file_signal_abort,
 		 file );
+
+#if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
+
+		/* TODO: add tests for libqcow_internal_file_open_read */
+
+#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+
+		QCOW_TEST_RUN_WITH_ARGS(
+		 "libqcow_file_is_locked",
+		 qcow_test_file_is_locked,
+		 file );
+
+#if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
+
+		QCOW_TEST_RUN_WITH_ARGS(
+		 "libqcow_internal_file_read_buffer_from_file_io_handle",
+		 qcow_test_internal_file_read_buffer_from_file_io_handle,
+		 file );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
 
 		QCOW_TEST_RUN_WITH_ARGS(
 		 "libqcow_file_read_buffer",
@@ -2432,9 +3625,21 @@ int main(
 		 qcow_test_file_read_buffer_at_offset,
 		 file );
 
+#if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
+
+		/* TODO: add tests for libqcow_internal_file_write_buffer_to_file_io_handle */
+
+#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
+
 		/* TODO: add tests for libqcow_file_write_buffer */
 
 		/* TODO: add tests for libqcow_file_write_buffer_at_offset */
+
+#if defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT )
+
+		/* TODO: add tests for libqcow_internal_file_seek_offset */
+
+#endif /* defined( __GNUC__ ) && !defined( LIBQCOW_DLL_IMPORT ) */
 
 		QCOW_TEST_RUN_WITH_ARGS(
 		 "libqcow_file_seek_offset",
@@ -2485,6 +3690,22 @@ int main(
 		QCOW_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+
+		if( parent_file != NULL )
+		{
+			result = qcow_test_file_close_source(
+			          &parent_file,
+			          &error );
+
+			QCOW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 0 );
+
+		        QCOW_TEST_ASSERT_IS_NULL(
+		         "error",
+		         error );
+		}
 	}
 	if( file_io_handle != NULL )
 	{
@@ -2525,6 +3746,12 @@ on_error:
 	{
 		libbfio_handle_free(
 		 &file_io_handle,
+		 NULL );
+	}
+	if( parent_file != NULL )
+	{
+		qcow_test_file_close_source(
+		 &parent_file,
 		 NULL );
 	}
 	return( EXIT_FAILURE );

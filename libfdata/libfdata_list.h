@@ -1,22 +1,22 @@
 /*
  * The list functions
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBFDATA_INTERNAL_LIST_H )
@@ -62,16 +62,6 @@ struct libfdata_internal_list
 	/* The flags
 	 */
 	uint8_t flags;
-
-	/* The calculate cache entry index value
-	 */
-	int (*calculate_cache_entry_index)(
-	       int element_index,
-	       int element_file_index,
-	       off64_t element_offset,
-	       size64_t element_size,
-	       uint32_t element_flags,
-               int number_of_cache_entries );
 
 	/* The data handle
 	 */
@@ -255,6 +245,14 @@ int libfdata_list_is_element_set(
 /* Mapped range functions
  */
 LIBFDATA_EXTERN \
+int libfdata_list_get_element_mapped_range(
+     libfdata_list_t *list,
+     int element_index,
+     off64_t *mapped_range_offset,
+     size64_t *mapped_range_size,
+     libcerror_error_t **error );
+
+LIBFDATA_EXTERN \
 int libfdata_list_get_mapped_offset(
      libfdata_list_t *list,
      off64_t *mapped_offset,
@@ -358,9 +356,9 @@ int libfdata_list_cache_element_value(
      libfdata_cache_t *cache,
      int element_index,
      int element_file_index,
-     off64_t element_offset,
-     size64_t element_size,
-     uint32_t element_flags,
+     off64_t element_data_offset,
+     size64_t element_data_size,
+     uint32_t element_data_flags,
      int64_t element_timestamp,
      intptr_t *element_value,
      int (*free_element_value)(

@@ -1,22 +1,22 @@
 /*
  * The internal type definitions
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBFDATA_INTERNAL_TYPES_H )
@@ -35,8 +35,6 @@
  */
 #if defined( HAVE_DEBUG_OUTPUT ) && !defined( WINAPI )
 typedef struct libfdata_area {}		libfdata_area_t;
-typedef struct libfdata_btree {}	libfdata_btree_t;
-typedef struct libfdata_btree_node {}	libfdata_btree_node_t;
 typedef struct libfdata_cache {}	libfdata_cache_t;
 typedef struct libfdata_list {}		libfdata_list_t;
 typedef struct libfdata_list_element {}	libfdata_list_element_t;
@@ -48,8 +46,6 @@ typedef struct libfdata_vector {}	libfdata_vector_t;
 
 #else
 typedef intptr_t libfdata_area_t;
-typedef intptr_t libfdata_btree_t;
-typedef intptr_t libfdata_btree_node_t;
 typedef intptr_t libfdata_cache_t;
 typedef intptr_t libfdata_list_t;
 typedef intptr_t libfdata_list_element_t;

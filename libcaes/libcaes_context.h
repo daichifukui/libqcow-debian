@@ -1,22 +1,22 @@
 /*
  * AES de/encryption context functions
  *
- * Copyright (C) 2011-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBCAES_CONTEXT_H )
@@ -44,12 +44,12 @@ typedef struct libcaes_internal_context libcaes_internal_context_t;
 
 struct libcaes_internal_context
 {
-#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H )
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) )
 	/* The AES key
 	 */
         AES_KEY key;
 
-#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && ( defined( HAVE_EVP_CRYPTO_AES_CBC ) || defined( HAVE_EVP_CRYPTO_AES_ECB ) )
 	/* The EVP cipher context
 	 */
 #if defined( HAVE_EVP_CIPHER_CTX_INIT )
@@ -79,7 +79,7 @@ struct libcaes_internal_context
 	 */
 	uint32_t round_keys_data[ 68 ];
 
-#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) */
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_AES_H ) && ( defined( HAVE_AES_CBC_ENCRYPT ) || defined( HAVE_AES_ECB_ENCRYPT ) ) */
 };
 
 LIBCAES_EXTERN \
@@ -143,19 +143,17 @@ int libcaes_crypt_ccm(
      size_t output_data_size,
      libcerror_error_t **error );
 
-#ifdef TODO
+LIBCAES_EXTERN \
 int libcaes_crypt_cfb(
      libcaes_context_t *context,
      int mode,
      const uint8_t *initialization_vector,
      size_t initialization_vector_size,
-     size_t *initialization_vector_index,
      const uint8_t *input_data,
      size_t input_data_size,
      uint8_t *output_data,
      size_t output_data_size,
      libcerror_error_t **error );
-#endif
 
 LIBCAES_EXTERN \
 int libcaes_crypt_ecb(

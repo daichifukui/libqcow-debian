@@ -1,22 +1,22 @@
 /*
  * Error functions
  *
- * Copyright (C) 2008-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -371,9 +371,6 @@ void VARARGS(
 		next_message_size = ( ( format_string_length / LIBCERROR_MESSAGE_INCREMENT_SIZE ) + 1 )
 		                  * LIBCERROR_MESSAGE_INCREMENT_SIZE;
 	}
-	message_index = internal_error->number_of_messages - 1;
-	error_string  = internal_error->messages[ message_index ];
-
 	do
 	{
 		if( next_message_size >= LIBCERROR_MESSAGE_MAXIMUM_SIZE )
@@ -440,6 +437,8 @@ void VARARGS(
 		error_string[ LIBCERROR_MESSAGE_MAXIMUM_SIZE - 1 ] = 0;
 		error_string_size                                  = (size_t) LIBCERROR_MESSAGE_MAXIMUM_SIZE;
 	}
+	message_index = internal_error->number_of_messages - 1;
+
 	internal_error->messages[ message_index ] = error_string;
 	internal_error->sizes[ message_index ]    = error_string_size;
 
@@ -547,8 +546,8 @@ int libcerror_error_sprint(
 {
 	libcerror_internal_error_t *internal_error = NULL;
 	system_character_t *error_string           = NULL;
-	size_t print_count                         = 0;
 	size_t message_index                       = 0;
+	size_t print_count                         = 0;
 
 #if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	size_t error_string_size                   = 0;
@@ -598,9 +597,9 @@ int libcerror_error_sprint(
 		}
 #else
 		print_count = wcstombs(
-			       string,
-			       error_string,
-			       size );
+		               string,
+		               error_string,
+		               size );
 
 		if( print_count == (size_t) -1 )
 		{

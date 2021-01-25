@@ -1,22 +1,22 @@
 /*
  * Cluster table functions
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -273,24 +273,15 @@ int libqcow_cluster_table_read(
 
 		return( -1 );
 	}
-	if( cluster_table_size > (size_t) SSIZE_MAX )
+	if( ( cluster_table_size == 0 )
+	 || ( cluster_table_size > (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE )
+	 || ( ( cluster_table_size % 8 ) != 0 ) )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid cluster table size value exceeds maximum.",
-		 function );
-
-		return( -1 );
-	}
-	if( ( cluster_table_size % 8 ) != 0 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported cluster table size value - value not a multitude of 8.",
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid cluster table size value out of bounds.",
 		 function );
 
 		return( -1 );
@@ -306,8 +297,6 @@ int libqcow_cluster_table_read(
 
 		return( -1 );
 	}
-	cluster_table->number_of_references = (int) ( cluster_table_size / 8 );
-
 	cluster_table->references = (uint64_t *) memory_allocate(
 	                                          cluster_table_size );
 
@@ -322,32 +311,8 @@ int libqcow_cluster_table_read(
 
 		goto on_error;
 	}
-#if defined( HAVE_DEBUG_OUTPUT )
-	if( libcnotify_verbose != 0 )
-	{
-		libcnotify_printf(
-		 "%s: reading cluster table at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
-		 function,
-		 file_offset,
-		 file_offset );
-	}
-#endif
-	if( libbfio_handle_seek_offset(
-	     file_io_handle,
-	     file_offset,
-	     SEEK_SET,
-	     error ) == -1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_SEEK_FAILED,
-		 "%s: unable to seek cluster table offset: %" PRIi64 ".",
-		 function,
-		 file_offset );
+	cluster_table->number_of_references = (int) ( cluster_table_size / 8 );
 
-		goto on_error;
-	}
 	cluster_table_data = (uint8_t *) memory_allocate(
 	                                  cluster_table_size );
 
@@ -362,10 +327,21 @@ int libqcow_cluster_table_read(
 
 		goto on_error;
 	}
-	read_count = libbfio_handle_read_buffer(
+#if defined( HAVE_DEBUG_OUTPUT )
+	if( libcnotify_verbose != 0 )
+	{
+		libcnotify_printf(
+		 "%s: reading cluster table at offset: %" PRIi64 " (0x%08" PRIx64 ")\n",
+		 function,
+		 file_offset,
+		 file_offset );
+	}
+#endif
+	read_count = libbfio_handle_read_buffer_at_offset(
 	              file_io_handle,
 	              cluster_table_data,
 	              cluster_table_size,
+	              file_offset,
 	              error );
 
 	if( read_count != (ssize_t) cluster_table_size )
@@ -374,8 +350,10 @@ int libqcow_cluster_table_read(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read cluster table.",
-		 function );
+		 "%s: unable to read cluster table at offset: %" PRIi64 " (0x%08" PRIx64 ").",
+		 function,
+		 file_offset,
+		 file_offset );
 
 		goto on_error;
 	}

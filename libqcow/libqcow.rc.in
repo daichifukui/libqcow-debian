@@ -21,10 +21,10 @@ BEGIN
   BEGIN
     BLOCK "040904E4"
     BEGIN
-      VALUE "FileDescription",		"Library to access the QEMU Copy-On-Write (QCOW) image format\0"
+      VALUE "FileDescription",		"Library to access the QEMU Copy-On-Write (QCOW) image file format\0"
       VALUE "FileVersion",		"@VERSION@" "\0"
       VALUE "InternalName",		"libqcow.dll\0"
-      VALUE "LegalCopyright",		"(C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>\0"
+      VALUE "LegalCopyright",		"(C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>\0"
       VALUE "OriginalFilename",		"libqcow.dll\0"
       VALUE "ProductName",		"libqcow\0"
       VALUE "ProductVersion",		"@VERSION@" "\0"

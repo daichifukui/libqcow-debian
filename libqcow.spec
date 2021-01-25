@@ -1,9 +1,9 @@
 Name: libqcow
-Version: 20181227
+Version: 20201213
 Release: 1
-Summary: Library to access the QEMU Copy-On-Write (QCOW) image format
+Summary: Library to access the QEMU Copy-On-Write (QCOW) image file format
 Group: System Environment/Libraries
-License: LGPL
+License: LGPLv3+
 Source: %{name}-%{version}.tar.gz
 URL: https://github.com/libyal/libqcow
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
@@ -11,7 +11,15 @@ Requires:         openssl      zlib
 BuildRequires: gcc         openssl-devel      zlib-devel
 
 %description -n libqcow
-Library to access the QEMU Copy-On-Write (QCOW) image format
+Library to access the QEMU Copy-On-Write (QCOW) image file format
+
+%package -n libqcow-static
+Summary: Library to access the QEMU Copy-On-Write (QCOW) image file format
+Group: Development/Libraries
+Requires: libqcow = %{version}-%{release}
+
+%description -n libqcow-static
+Static library version of libqcow.
 
 %package -n libqcow-devel
 Summary: Header files and libraries for developing applications for libqcow
@@ -70,15 +78,20 @@ rm -rf %{buildroot}
 
 %files -n libqcow
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %attr(755,root,root) %{_libdir}/*.so.*
 
+%files -n libqcow-static
+%defattr(644,root,root,755)
+%license COPYING COPYING.LESSER
+%doc AUTHORS README
+%attr(755,root,root) %{_libdir}/*.a
+
 %files -n libqcow-devel
 %defattr(644,root,root,755)
-%license COPYING
-%doc AUTHORS README ChangeLog
-%{_libdir}/*.a
+%license COPYING COPYING.LESSER
+%doc AUTHORS README
 %{_libdir}/*.la
 %{_libdir}/*.so
 %{_libdir}/pkgconfig/libqcow.pc
@@ -87,7 +100,7 @@ rm -rf %{buildroot}
 
 %files -n libqcow-python2
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %{_libdir}/python2*/site-packages/*.a
 %{_libdir}/python2*/site-packages/*.la
@@ -95,7 +108,7 @@ rm -rf %{buildroot}
 
 %files -n libqcow-python3
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %{_libdir}/python3*/site-packages/*.a
 %{_libdir}/python3*/site-packages/*.la
@@ -103,12 +116,12 @@ rm -rf %{buildroot}
 
 %files -n libqcow-tools
 %defattr(644,root,root,755)
-%license COPYING
+%license COPYING COPYING.LESSER
 %doc AUTHORS README
 %attr(755,root,root) %{_bindir}/*
 %{_mandir}/man1/*
 
 %changelog
-* Thu Dec 27 2018 Joachim Metz <joachim.metz@gmail.com> 20181227-1
+* Sun Dec 13 2020 Joachim Metz <joachim.metz@gmail.com> 20201213-1
 - Auto-generated
 

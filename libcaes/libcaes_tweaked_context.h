@@ -1,22 +1,22 @@
 /*
  * AES tweaked de/encryption context functions
  *
- * Copyright (C) 2011-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBCAES_TWEAKED_CONTEXT_H )
@@ -24,6 +24,10 @@
 
 #include <common.h>
 #include <types.h>
+
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H )
+#include <openssl/evp.h>
+#endif
 
 #include "libcaes_extern.h"
 #include "libcaes_libcerror.h"
@@ -37,6 +41,24 @@ typedef struct libcaes_internal_tweaked_context libcaes_internal_tweaked_context
 
 struct libcaes_internal_tweaked_context
 {
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_XTS )
+	/* The EVP cipher context
+	 */
+#if defined( HAVE_EVP_CIPHER_CTX_INIT )
+	EVP_CIPHER_CTX internal_evp_cipher_context;
+#endif
+
+	EVP_CIPHER_CTX *evp_cipher_context;
+
+	/* The key
+	 */
+        uint8_t key[ 64 ];
+
+	/* The key bit size
+	 */
+	size_t key_bit_size;
+
+#else
 	/* The main de/encryption context
 	 */
 	libcaes_context_t *main_context;
@@ -44,6 +66,8 @@ struct libcaes_internal_tweaked_context
 	/* The tweak encryption context
 	 */
 	libcaes_context_t *tweak_context;
+
+#endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_CRYPTO_AES_XTS ) */
 };
 
 LIBCAES_EXTERN \

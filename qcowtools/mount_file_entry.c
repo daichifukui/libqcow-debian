@@ -1,22 +1,22 @@
 /*
  * Mount file entry
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -50,12 +50,12 @@
 int mount_file_entry_initialize(
      mount_file_entry_t **file_entry,
      mount_file_system_t *file_system,
-     int file_index,
      const system_character_t *name,
+     size_t name_length,
+     libqcow_file_t *qcow_file,
      libcerror_error_t **error )
 {
 	static char *function = "mount_file_entry_initialize";
-	size_t name_length    = 0;
 
 	if( file_entry == NULL )
 	{
@@ -86,6 +86,17 @@ int mount_file_entry_initialize(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid file system.",
+		 function );
+
+		return( -1 );
+	}
+	if( name_length > (size_t) ( SSIZE_MAX - 1 ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid name length value exceeds maximum.",
 		 function );
 
 		return( -1 );
@@ -123,16 +134,10 @@ int mount_file_entry_initialize(
 
 		return( -1 );
 	}
-	if( name == NULL )
-	{
-		( *file_entry )->name      = NULL;
-		( *file_entry )->name_size = 0;
-	}
-	else
-	{
-		name_length = system_string_length(
-		               name );
+	( *file_entry )->file_system = file_system;
 
+	if( name != NULL )
+	{
 		( *file_entry )->name = system_string_allocate(
 		                         name_length + 1 );
 
@@ -147,27 +152,28 @@ int mount_file_entry_initialize(
 
 			goto on_error;
 		}
-		if( system_string_copy(
-		     ( *file_entry )->name,
-		     name,
-		     name_length ) == NULL )
+		if( name_length > 0 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-			 "%s: unable to copy name.",
-			 function );
+			if( system_string_copy(
+			     ( *file_entry )->name,
+			     name,
+			     name_length ) == NULL )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+				 "%s: unable to copy name.",
+				 function );
 
-			goto on_error;
+				goto on_error;
+			}
 		}
 		( *file_entry )->name[ name_length ] = 0;
 
 		( *file_entry )->name_size = name_length + 1;
 	}
-	( *file_entry )->file_system = file_system;
-
-	( *file_entry )->file_index = file_index;
+	( *file_entry )->qcow_file = qcow_file;
 
 	return( 1 );
 
@@ -265,13 +271,14 @@ int mount_file_entry_get_parent_file_entry(
 
 		return( -1 );
 	}
-	if( file_entry->file_index != -1 )
+	if( file_entry->qcow_file != NULL )
 	{
 		if( mount_file_entry_initialize(
 		     parent_file_entry,
 		     file_entry->file_system,
-		     -1,
-		     "",
+		     _SYSTEM_STRING( "" ),
+		     0,
+		     NULL,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
@@ -480,7 +487,7 @@ int mount_file_entry_get_file_mode(
 
 		return( -1 );
 	}
-	if( file_entry->file_index == -1 )
+	if( file_entry->qcow_file == NULL )
 	{
 		*file_mode = S_IFDIR | 0555;
 	}
@@ -648,7 +655,7 @@ int mount_file_entry_get_number_of_sub_file_entries(
 
 		return( -1 );
 	}
-	if( file_entry->file_index == -1 )
+	if( file_entry->qcow_file == NULL )
 	{
 		if( mount_file_system_get_number_of_files(
 		     file_entry->file_system,
@@ -693,7 +700,9 @@ int mount_file_entry_get_sub_file_entry_by_index(
 {
 	system_character_t path[ 32 ];
 
+	libqcow_file_t *qcow_file      = NULL;
 	static char *function          = "mount_file_entry_get_sub_file_entry_by_index";
+	size_t path_length             = 0;
 	int number_of_sub_file_entries = 0;
 
 	if( file_entry == NULL )
@@ -772,11 +781,43 @@ int mount_file_entry_get_sub_file_entry_by_index(
 
 		return( -1 );
 	}
+	if( mount_file_system_get_file_by_index(
+	     file_entry->file_system,
+	     sub_file_entry_index,
+	     &qcow_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve file: %d from file system.",
+		 function,
+		 sub_file_entry_index );
+
+		return( -1 );
+	}
+	if( qcow_file == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: missing file: %d.",
+		 function,
+		 sub_file_entry_index );
+
+		return( -1 );
+	}
+	path_length = system_string_length(
+	               path );
+
 	if( mount_file_entry_initialize(
 	     sub_file_entry,
 	     file_entry->file_system,
-	     sub_file_entry_index,
 	     &( path[ 1 ] ),
+	     path_length - 1,
+	     qcow_file,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -802,7 +843,6 @@ ssize_t mount_file_entry_read_buffer_at_offset(
          off64_t offset,
          libcerror_error_t **error )
 {
-	libqcow_file_t *file  = NULL;
 	static char *function = "mount_file_entry_read_buffer_at_offset";
 	ssize_t read_count    = 0;
 
@@ -817,24 +857,8 @@ ssize_t mount_file_entry_read_buffer_at_offset(
 
 		return( -1 );
 	}
-	if( mount_file_system_get_file_by_index(
-	     file_entry->file_system,
-	     file_entry->file_index,
-	     &file,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve file: %d from file system.",
-		 function,
-		 file_entry->file_index );
-
-		return( -1 );
-	}
 	read_count = libqcow_file_read_buffer_at_offset(
-	              file,
+	              file_entry->qcow_file,
 	              buffer,
 	              buffer_size,
 	              offset,
@@ -846,11 +870,10 @@ ssize_t mount_file_entry_read_buffer_at_offset(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read buffer at offset: %" PRIi64 " (0x%08" PRIx64 ") from file: %d.",
+		 "%s: unable to read buffer at offset: %" PRIi64 " (0x%08" PRIx64 ") from file.",
 		 function,
 		 offset,
-		 offset,
-		 file_entry->file_index );
+		 offset );
 
 		return( -1 );
 	}
@@ -865,7 +888,6 @@ int mount_file_entry_get_size(
      size64_t *size,
      libcerror_error_t **error )
 {
-	libqcow_file_t *file  = NULL;
 	static char *function = "mount_file_entry_get_size";
 
 	if( file_entry == NULL )
@@ -879,7 +901,7 @@ int mount_file_entry_get_size(
 
 		return( -1 );
 	}
-	if( file_entry->file_index == -1 )
+	if( file_entry->qcow_file == NULL )
 	{
 		if( size == NULL )
 		{
@@ -896,24 +918,8 @@ int mount_file_entry_get_size(
 	}
 	else
 	{
-		if( mount_file_system_get_file_by_index(
-		     file_entry->file_system,
-		     file_entry->file_index,
-		     &file,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve file: %d from file system.",
-			 function,
-			 file_entry->file_index );
-
-			return( -1 );
-		}
 		if( libqcow_file_get_media_size(
-		     file,
+		     file_entry->qcow_file,
 		     size,
 		     error ) != 1 )
 		{
@@ -921,9 +927,8 @@ int mount_file_entry_get_size(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve media size from file: %d.",
-			 function,
-			 file_entry->file_index );
+			 "%s: unable to retrieve media size from file.",
+			 function );
 
 			return( -1 );
 		}

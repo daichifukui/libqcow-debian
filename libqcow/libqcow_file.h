@@ -1,22 +1,22 @@
 /*
  * File functions
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _LIBQCOW_INTERNAL_FILE_H )
@@ -28,6 +28,7 @@
 #include "libqcow_cluster_table.h"
 #include "libqcow_encryption.h"
 #include "libqcow_extern.h"
+#include "libqcow_file_header.h"
 #include "libqcow_io_handle.h"
 #include "libqcow_libbfio.h"
 #include "libqcow_libcerror.h"
@@ -67,6 +68,18 @@ struct libqcow_internal_file
 	 */
 	size64_t size;
 
+	/* The file header
+	 */
+	libqcow_file_header_t *file_header;
+
+	/* The backing filename
+	 */
+	uint8_t *backing_filename;
+
+	/* The backing filename size
+	 */
+	size_t backing_filename_size;
+
 	/* The encryption method
 	 */
 	uint32_t encryption_method;
@@ -83,9 +96,17 @@ struct libqcow_internal_file
 	 */
 	uint8_t key_data_is_set;
 
+	/* The level 1 index bit shift
+ 	 */
+	uint32_t level1_index_bit_shift;
+
 	/* The level 1 table
 	 */
 	libqcow_cluster_table_t *level1_table;
+
+	/* The level 2 index bit mask
+ 	 */
+	uint64_t level2_index_bit_mask;
 
 	/* The level 2 table vector
 	 */
@@ -94,6 +115,30 @@ struct libqcow_internal_file
 	/* The level2 table cache
 	 */
 	libfcache_cache_t *level2_table_cache;
+
+	/* The cluster block size
+ 	 */
+	size64_t cluster_block_size;
+
+	/* The cluster block bit mask
+ 	 */
+	uint64_t cluster_block_bit_mask;
+
+	/* The offset bit mask
+ 	 */
+	uint64_t offset_bit_mask;
+
+	/* The compression flag bit mask
+ 	 */
+	uint64_t compression_flag_bit_mask;
+
+	/* The compression (offset) bit mask
+ 	 */
+	uint64_t compression_bit_mask;
+
+	/* The compression (size) bit shift
+ 	 */
+	uint64_t compression_bit_shift;
 
 	/* The cluster block vector
 	 */
@@ -107,13 +152,13 @@ struct libqcow_internal_file
 	 */
 	libfcache_cache_t *compressed_cluster_block_cache;
 
-	/* Value to indicate if abort was signalled
-	 */
-	int abort;
-
 	/* Value to indicate if the file is locked
 	 */
 	uint8_t is_locked;
+
+	/* The parent (backing) file
+	 */
+	libqcow_file_t *parent_file;
 
 #if defined( HAVE_LIBQCOW_MULTI_THREAD_SUPPORT )
 	/* The read/write lock
@@ -172,6 +217,13 @@ int libqcow_internal_file_open_read(
      libbfio_handle_t *file_io_handle,
      libcerror_error_t **error );
 
+int libqcow_internal_file_open_read_backing_filename(
+     libqcow_internal_file_t *internal_file,
+     libbfio_handle_t *file_io_handle,
+     off64_t backing_filename_offset,
+     uint32_t backing_filename_size,
+     libcerror_error_t **error );
+
 LIBQCOW_EXTERN \
 int libqcow_file_is_locked(
      libqcow_file_t *file,
@@ -199,32 +251,6 @@ ssize_t libqcow_file_read_buffer_at_offset(
          off64_t offset,
          libcerror_error_t **error );
 
-#ifdef TODO_WRITE_SUPPORT
-
-ssize_t libqcow_internal_file_write_buffer_to_file_io_handle(
-         libqcow_internal_file_t *internal_file,
-         libbfio_handle_t *file_io_handle,
-         void *buffer,
-         size_t buffer_size,
-         libcerror_error_t **error );
-
-LIBQCOW_EXTERN \
-ssize_t libqcow_file_write_buffer(
-         libqcow_file_t *file,
-         const void *buffer,
-         size_t buffer_size,
-         libcerror_error_t **error );
-
-LIBQCOW_EXTERN \
-ssize_t libqcow_file_write_buffer_at_offset(
-         libqcow_file_t *file,
-         const void *buffer,
-         size_t buffer_size,
-         off64_t offset,
-         libcerror_error_t **error );
-
-#endif /* TODO_WRITE_SUPPORT */
-
 off64_t libqcow_internal_file_seek_offset(
          libqcow_internal_file_t *internal_file,
          off64_t offset,
@@ -242,6 +268,12 @@ LIBQCOW_EXTERN \
 int libqcow_file_get_offset(
      libqcow_file_t *file,
      off64_t *offset,
+     libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_set_parent_file(
+     libqcow_file_t *file,
+     libqcow_file_t *parent_file,
      libcerror_error_t **error );
 
 LIBQCOW_EXTERN \
@@ -282,6 +314,40 @@ int libqcow_file_get_encryption_method(
      libqcow_file_t *file,
      uint32_t *encryption_method,
      libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf8_backing_filename_size(
+     libqcow_file_t *file,
+     size_t *utf8_string_size,
+     libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf8_backing_filename(
+     libqcow_file_t *file,
+     uint8_t *utf8_string,
+     size_t utf8_string_size,
+     libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf16_backing_filename_size(
+     libqcow_file_t *file,
+     size_t *utf16_string_size,
+     libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_get_utf16_backing_filename(
+     libqcow_file_t *file,
+     uint16_t *utf16_string,
+     size_t utf16_string_size,
+     libcerror_error_t **error );
+
+LIBQCOW_EXTERN \
+int libqcow_file_get_number_of_snapshots(
+     libqcow_file_t *file,
+     int *number_of_snapshots,
+     libcerror_error_t **error );
+
+/* TODO add libqcow_file_get_snapshot_by_index */
 
 #if defined( __cplusplus )
 }

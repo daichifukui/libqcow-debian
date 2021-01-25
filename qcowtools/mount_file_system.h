@@ -1,22 +1,22 @@
 /*
  * Mount file system
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _MOUNT_FILE_SYSTEM_H )
@@ -36,6 +36,10 @@ typedef struct mount_file_system mount_file_system_t;
 
 struct mount_file_system
 {
+	/* The mounted timestamp
+	 */
+	uint64_t mounted_timestamp;
+
 	/* The path prefix
 	 */
 	system_character_t *path_prefix;
@@ -43,10 +47,6 @@ struct mount_file_system
 	/* The path prefix size
 	 */
 	size_t path_prefix_size;
-
-	/* The mounted timestamp
-	 */
-	uint64_t mounted_timestamp;
 
 	/* The files array
 	 */
@@ -59,6 +59,10 @@ int mount_file_system_initialize(
 
 int mount_file_system_free(
      mount_file_system_t **file_system,
+     libcerror_error_t **error );
+
+int mount_file_system_signal_abort(
+     mount_file_system_t *file_system,
      libcerror_error_t **error );
 
 int mount_file_system_set_path_prefix(
@@ -80,19 +84,19 @@ int mount_file_system_get_number_of_files(
 int mount_file_system_get_file_by_index(
      mount_file_system_t *file_system,
      int file_index,
-     libqcow_file_t **file,
+     libqcow_file_t **qcow_file,
+     libcerror_error_t **error );
+
+int mount_file_system_get_file_by_path(
+     mount_file_system_t *file_system,
+     const system_character_t *path,
+     size_t path_length,
+     libqcow_file_t **qcow_file,
      libcerror_error_t **error );
 
 int mount_file_system_append_file(
      mount_file_system_t *file_system,
-     libqcow_file_t *file,
-     libcerror_error_t **error );
-
-int mount_file_system_get_file_index_from_path(
-     mount_file_system_t *file_system,
-     const system_character_t *path,
-     size_t path_length,
-     int *file_index,
+     libqcow_file_t *qcow_file,
      libcerror_error_t **error );
 
 int mount_file_system_get_path_from_file_index(

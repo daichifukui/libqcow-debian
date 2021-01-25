@@ -1,22 +1,22 @@
 /*
  * Mount handle
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _MOUNT_HANDLE_H )
@@ -39,13 +39,21 @@ typedef struct mount_handle mount_handle_t;
 
 struct mount_handle
 {
+	/* The basename
+	 */
+	system_character_t *basename;
+
+	/* The basename size
+	 */
+	size_t basename_size;
+
 	/* The file system
 	 */
 	mount_file_system_t *file_system;
 
 	/* The key data
 	 */
-	uint8_t key_data[ 64 ];
+	uint8_t key_data[ 16 ];
 
 	/* The key size
 	 */
@@ -80,6 +88,12 @@ int mount_handle_signal_abort(
      mount_handle_t *mount_handle,
      libcerror_error_t **error );
 
+int mount_handle_set_basename(
+     mount_handle_t *mount_handle,
+     const system_character_t *basename,
+     size_t basename_size,
+     libcerror_error_t **error );
+
 int mount_handle_set_keys(
      mount_handle_t *mount_handle,
      const system_character_t *string,
@@ -99,6 +113,11 @@ int mount_handle_set_path_prefix(
 int mount_handle_open(
      mount_handle_t *mount_handle,
      const system_character_t *filename,
+     libcerror_error_t **error );
+
+int mount_handle_open_parent(
+     mount_handle_t *mount_handle,
+     libqcow_file_t *qcow_file,
      libcerror_error_t **error );
 
 int mount_handle_close(

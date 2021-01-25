@@ -1,22 +1,22 @@
 /*
  * Mount file system
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -53,7 +53,9 @@ int mount_file_system_initialize(
      libcerror_error_t **error )
 {
 #if defined( WINAPI )
+	FILETIME filetime;
 	SYSTEMTIME systemtime;
+
 #elif defined( HAVE_CLOCK_GETTIME )
 	struct timespec time_structure;
 #endif
@@ -62,7 +64,6 @@ int mount_file_system_initialize(
 
 #if defined( WINAPI )
 	DWORD error_code      = 0;
-	uint64_t timestamp    = 0;
 #else
 	int64_t timestamp     = 0;
 #endif
@@ -156,7 +157,7 @@ int mount_file_system_initialize(
 
 	if( SystemTimeToFileTime(
 	     &systemtime,
-	     &timestamp ) == 0 )
+	     &filetime ) == 0 )
 	{
 		error_code = GetLastError();
 
@@ -170,6 +171,8 @@ int mount_file_system_initialize(
 
 		goto on_error;
 	}
+	( *file_system )->mounted_timestamp = ( (uint64_t) filetime.dwHighDateTime << 32 ) | filetime.dwLowDateTime;
+
 #elif defined( HAVE_CLOCK_GETTIME )
 	if( clock_gettime(
 	     CLOCK_REALTIME,
@@ -185,6 +188,8 @@ int mount_file_system_initialize(
 		goto on_error;
 	}
 	timestamp = ( (int64_t) time_structure.tv_sec * 1000000000 ) + time_structure.tv_nsec;
+
+	( *file_system )->mounted_timestamp = (uint64_t) timestamp;
 
 #else
 	timestamp = (int64_t) time( NULL );
@@ -202,9 +207,9 @@ int mount_file_system_initialize(
 	}
 	timestamp *= 1000000000;
 
-#endif /* defined( HAVE_CLOCK_GETTIME ) */
-
 	( *file_system )->mounted_timestamp = (uint64_t) timestamp;
+
+#endif /* defined( HAVE_CLOCK_GETTIME ) */
 
 	return( 1 );
 
@@ -267,6 +272,81 @@ int mount_file_system_free(
 		*file_system = NULL;
 	}
 	return( result );
+}
+
+/* Signals the file system to abort
+ * Returns 1 if successful or -1 on error
+ */
+int mount_file_system_signal_abort(
+     mount_file_system_t *file_system,
+     libcerror_error_t **error )
+{
+	libqcow_file_t *qcow_file = NULL;
+	static char *function     = "mount_file_system_signal_abort";
+	int file_index            = 0;
+	int number_of_files       = 0;
+
+	if( file_system == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid file system.",
+		 function );
+
+		return( -1 );
+	}
+	if( libcdata_array_get_number_of_entries(
+	     file_system->files_array,
+	     &number_of_files,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve number of files.",
+		 function );
+
+		return( -1 );
+	}
+	for( file_index = number_of_files - 1;
+	     file_index > 0;
+	     file_index-- )
+	{
+		if( libcdata_array_get_entry_by_index(
+		     file_system->files_array,
+		     file_index,
+		     (intptr_t **) &qcow_file,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve file: %d.",
+			 function,
+			 file_index );
+
+			return( -1 );
+		}
+		if( libqcow_file_signal_abort(
+		     qcow_file,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+			 "%s: unable to signal file: %d to abort.",
+			 function,
+			 file_index );
+
+			return( -1 );
+		}
+	}
+	return( 1 );
 }
 
 /* Sets the path prefix
@@ -382,44 +462,6 @@ on_error:
 	return( -1 );
 }
 
-/* Retrieves the number of files
- * Returns 1 if successful or -1 on error
- */
-int mount_file_system_get_number_of_files(
-     mount_file_system_t *file_system,
-     int *number_of_files,
-     libcerror_error_t **error )
-{
-	static char *function = "mount_file_system_get_number_of_files";
-
-	if( file_system == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid file system.",
-		 function );
-
-		return( -1 );
-	}
-	if( libcdata_array_get_number_of_entries(
-	     file_system->files_array,
-	     number_of_files,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of files.",
-		 function );
-
-		return( -1 );
-	}
-	return( 1 );
-}
-
 /* Retrieves the mounted timestamp
  * On Windows the timestamp is an unsigned 64-bit FILETIME timestamp
  * otherwise the timestamp is a signed 64-bit POSIX date and time value in number of nanoseconds
@@ -459,13 +501,51 @@ int mount_file_system_get_mounted_timestamp(
 	return( 1 );
 }
 
+/* Retrieves the number of files
+ * Returns 1 if successful or -1 on error
+ */
+int mount_file_system_get_number_of_files(
+     mount_file_system_t *file_system,
+     int *number_of_files,
+     libcerror_error_t **error )
+{
+	static char *function = "mount_file_system_get_number_of_files";
+
+	if( file_system == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid file system.",
+		 function );
+
+		return( -1 );
+	}
+	if( libcdata_array_get_number_of_entries(
+	     file_system->files_array,
+	     number_of_files,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve number of files.",
+		 function );
+
+		return( -1 );
+	}
+	return( 1 );
+}
+
 /* Retrieves a specific file
  * Returns 1 if successful or -1 on error
  */
 int mount_file_system_get_file_by_index(
      mount_file_system_t *file_system,
      int file_index,
-     libqcow_file_t **file,
+     libqcow_file_t **qcow_file,
      libcerror_error_t **error )
 {
 	static char *function = "mount_file_system_get_file_by_index";
@@ -484,7 +564,7 @@ int mount_file_system_get_file_by_index(
 	if( libcdata_array_get_entry_by_index(
 	     file_system->files_array,
 	     file_index,
-	     (intptr_t **) file,
+	     (intptr_t **) qcow_file,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -500,60 +580,20 @@ int mount_file_system_get_file_by_index(
 	return( 1 );
 }
 
-/* Appends a file to the file system
- * Returns 1 if successful or -1 on error
+/* Retrieves the file for a specific path
+ * Returns 1 if successful, 0 if no such file or -1 on error
  */
-int mount_file_system_append_file(
-     mount_file_system_t *file_system,
-     libqcow_file_t *file,
-     libcerror_error_t **error )
-{
-	static char *function = "mount_file_system_append_file";
-	int entry_index       = 0;
-
-	if( file_system == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
-		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid file system.",
-		 function );
-
-		return( -1 );
-	}
-	if( libcdata_array_append_entry(
-	     file_system->files_array,
-	     &entry_index,
-	     (intptr_t *) file,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
-		 "%s: unable to append file to array.",
-		 function );
-
-		return( -1 );
-	}
-	return( 1 );
-}
-
-/* Retrieves the file index from a path
- * Returns 1 if successful, 0 if no such file index or -1 on error
- */
-int mount_file_system_get_file_index_from_path(
+int mount_file_system_get_file_by_path(
      mount_file_system_t *file_system,
      const system_character_t *path,
      size_t path_length,
-     int *file_index,
+     libqcow_file_t **qcow_file,
      libcerror_error_t **error )
 {
-	static char *function        = "mount_file_system_get_file_index_from_path";
+	static char *function        = "mount_file_system_get_file_by_path";
 	system_character_t character = 0;
 	size_t path_index            = 0;
-	int file_number              = 0;
+	int file_index               = 0;
 	int result                   = 0;
 
 	if( file_system == NULL )
@@ -600,13 +640,13 @@ int mount_file_system_get_file_index_from_path(
 
 		return( -1 );
 	}
-	if( file_index == NULL )
+	if( qcow_file == NULL )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid file index.",
+		 "%s: invalid file.",
 		 function );
 
 		return( -1 );
@@ -617,7 +657,7 @@ int mount_file_system_get_file_index_from_path(
 	if( ( path_length == 1 )
 	 && ( path[ 0 ] == file_system->path_prefix[ 0 ] ) )
 	{
-		*file_index = -1;
+		*qcow_file = NULL;
 
 		return( 1 );
 	}
@@ -641,7 +681,7 @@ int mount_file_system_get_file_index_from_path(
 	{
 		return( 0 );
 	}
-	file_number = 0;
+	file_index = 0;
 
 	path_index = file_system->path_prefix_size - 1;
 
@@ -654,11 +694,67 @@ int mount_file_system_get_file_index_from_path(
 		{
 			return( 0 );
 		}
-		file_number *= 10;
-		file_number += character - (system_character_t) '0';
+		file_index *= 10;
+		file_index += character - (system_character_t) '0';
 	}
-	*file_index = file_number - 1;
+	file_index -= 1;
 
+	if( libcdata_array_get_entry_by_index(
+	     file_system->files_array,
+	     file_index,
+	     (intptr_t **) qcow_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve file: %d.",
+		 function,
+		 file_index );
+
+		return( -1 );
+	}
+	return( 1 );
+}
+
+/* Appends a file to the file system
+ * Returns 1 if successful or -1 on error
+ */
+int mount_file_system_append_file(
+     mount_file_system_t *file_system,
+     libqcow_file_t *qcow_file,
+     libcerror_error_t **error )
+{
+	static char *function = "mount_file_system_append_file";
+	int entry_index       = 0;
+
+	if( file_system == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid file system.",
+		 function );
+
+		return( -1 );
+	}
+	if( libcdata_array_append_entry(
+	     file_system->files_array,
+	     &entry_index,
+	     (intptr_t *) qcow_file,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
+		 "%s: unable to append file to array.",
+		 function );
+
+		return( -1 );
+	}
 	return( 1 );
 }
 

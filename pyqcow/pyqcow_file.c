@@ -1,22 +1,22 @@
 /*
- * Python object definition of the libqcow file
+ * Python object wrapper of libqcow_file_t
  *
- * Copyright (C) 2010-2018, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
- * This software is free software: you can redistribute it and/or modify
+ * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This software is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -28,6 +28,7 @@
 #endif
 
 #include "pyqcow_error.h"
+#include "pyqcow_file.h"
 #include "pyqcow_file_object_io_handle.h"
 #include "pyqcow_integer.h"
 #include "pyqcow_libbfio.h"
@@ -36,16 +37,17 @@
 #include "pyqcow_libqcow.h"
 #include "pyqcow_python.h"
 #include "pyqcow_unused.h"
-#include "pyqcow_file.h"
 
 #if !defined( LIBQCOW_HAVE_BFIO )
+
 LIBQCOW_EXTERN \
 int libqcow_file_open_file_io_handle(
      libqcow_file_t *file,
      libbfio_handle_t *file_io_handle,
      int access_flags,
      libqcow_error_t **error );
-#endif
+
+#endif /* !defined( LIBQCOW_HAVE_BFIO ) */
 
 PyMethodDef pyqcow_file_object_methods[] = {
 
@@ -79,17 +81,24 @@ PyMethodDef pyqcow_file_object_methods[] = {
 	  "\n"
 	  "Closes a file." },
 
+	{ "is_locked",
+	  (PyCFunction) pyqcow_file_is_locked,
+	  METH_NOARGS,
+	  "is_locked() -> Boolean or None\n"
+	  "\n"
+	  "Determines if the file is locked." },
+
 	{ "read_buffer",
 	  (PyCFunction) pyqcow_file_read_buffer,
 	  METH_VARARGS | METH_KEYWORDS,
-	  "read_buffer(size) -> String\n"
+	  "read_buffer(size) -> Binary string\n"
 	  "\n"
 	  "Reads a buffer of data." },
 
 	{ "read_buffer_at_offset",
 	  (PyCFunction) pyqcow_file_read_buffer_at_offset,
 	  METH_VARARGS | METH_KEYWORDS,
-	  "read_buffer_at_offset(size, offset) -> String\n"
+	  "read_buffer_at_offset(size, offset) -> Binary string\n"
 	  "\n"
 	  "Reads a buffer of data at a specific offset." },
 
@@ -112,7 +121,7 @@ PyMethodDef pyqcow_file_object_methods[] = {
 	{ "read",
 	  (PyCFunction) pyqcow_file_read_buffer,
 	  METH_VARARGS | METH_KEYWORDS,
-	  "read(size) -> String\n"
+	  "read(size) -> Binary string\n"
 	  "\n"
 	  "Reads a buffer of data." },
 
@@ -132,12 +141,12 @@ PyMethodDef pyqcow_file_object_methods[] = {
 
 	/* Functions to access the file values */
 
-	{ "get_media_size",
-	  (PyCFunction) pyqcow_file_get_media_size,
-	  METH_NOARGS,
-	  "get_media_size() -> Integer\n"
+	{ "set_parent",
+	  (PyCFunction) pyqcow_file_set_parent,
+	  METH_VARARGS | METH_KEYWORDS,
+	  "set_parent(parent_file) -> None\n"
 	  "\n"
-	  "Retrieves the media size of the data." },
+	  "Sets the parent file." },
 
 	{ "set_password",
 	  (PyCFunction) pyqcow_file_set_password,
@@ -145,6 +154,20 @@ PyMethodDef pyqcow_file_object_methods[] = {
 	  "set_password(password) -> None\n"
 	  "\n"
 	  "Sets the password." },
+
+	{ "get_media_size",
+	  (PyCFunction) pyqcow_file_get_media_size,
+	  METH_NOARGS,
+	  "get_media_size() -> Integer\n"
+	  "\n"
+	  "Retrieves the media size of the data." },
+
+	{ "get_backing_filename",
+	  (PyCFunction) pyqcow_file_get_backing_filename,
+	  METH_NOARGS,
+	  "get_backing_filename() -> Unicode string or None\n"
+	  "\n"
+	  "Retrieves the backing filename." },
 
 	/* Sentinel */
 	{ NULL, NULL, 0, NULL }
@@ -156,6 +179,12 @@ PyGetSetDef pyqcow_file_object_get_set_definitions[] = {
 	  (getter) pyqcow_file_get_media_size,
 	  (setter) 0,
 	  "The media size.",
+	  NULL },
+
+	{ "backing_filename",
+	  (getter) pyqcow_file_get_backing_filename,
+	  (setter) 0,
+	  "The backing filename.",
 	  NULL },
 
 	/* Sentinel */
@@ -257,101 +286,14 @@ PyTypeObject pyqcow_file_type_object = {
 	0
 };
 
-/* Creates a new file object
- * Returns a Python object if successful or NULL on error
- */
-PyObject *pyqcow_file_new(
-           void )
-{
-	pyqcow_file_t *pyqcow_file = NULL;
-	static char *function      = "pyqcow_file_new";
-
-	pyqcow_file = PyObject_New(
-	               struct pyqcow_file,
-	               &pyqcow_file_type_object );
-
-	if( pyqcow_file == NULL )
-	{
-		PyErr_Format(
-		 PyExc_MemoryError,
-		 "%s: unable to initialize file.",
-		 function );
-
-		goto on_error;
-	}
-	if( pyqcow_file_init(
-	     pyqcow_file ) != 0 )
-	{
-		PyErr_Format(
-		 PyExc_MemoryError,
-		 "%s: unable to initialize file.",
-		 function );
-
-		goto on_error;
-	}
-	return( (PyObject *) pyqcow_file );
-
-on_error:
-	if( pyqcow_file != NULL )
-	{
-		Py_DecRef(
-		 (PyObject *) pyqcow_file );
-	}
-	return( NULL );
-}
-
-/* Creates a new file object and opens it
- * Returns a Python object if successful or NULL on error
- */
-PyObject *pyqcow_file_new_open(
-           PyObject *self PYQCOW_ATTRIBUTE_UNUSED,
-           PyObject *arguments,
-           PyObject *keywords )
-{
-	PyObject *pyqcow_file = NULL;
-
-	PYQCOW_UNREFERENCED_PARAMETER( self )
-
-	pyqcow_file = pyqcow_file_new();
-
-	pyqcow_file_open(
-	 (pyqcow_file_t *) pyqcow_file,
-	 arguments,
-	 keywords );
-
-	return( pyqcow_file );
-}
-
-/* Creates a new file object and opens it
- * Returns a Python object if successful or NULL on error
- */
-PyObject *pyqcow_file_new_open_file_object(
-           PyObject *self PYQCOW_ATTRIBUTE_UNUSED,
-           PyObject *arguments,
-           PyObject *keywords )
-{
-	PyObject *pyqcow_file = NULL;
-
-	PYQCOW_UNREFERENCED_PARAMETER( self )
-
-	pyqcow_file = pyqcow_file_new();
-
-	pyqcow_file_open_file_object(
-	 (pyqcow_file_t *) pyqcow_file,
-	 arguments,
-	 keywords );
-
-	return( pyqcow_file );
-}
-
-/* Intializes a file object
+/* Initializes a file object
  * Returns 0 if successful or -1 on error
  */
 int pyqcow_file_init(
      pyqcow_file_t *pyqcow_file )
 {
-	static char *function    = "pyqcow_file_init";
 	libcerror_error_t *error = NULL;
+	static char *function    = "pyqcow_file_init";
 
 	if( pyqcow_file == NULL )
 	{
@@ -362,6 +304,8 @@ int pyqcow_file_init(
 
 		return( -1 );
 	}
+	/* Make sure libqcow file is set to NULL
+	 */
 	pyqcow_file->file           = NULL;
 	pyqcow_file->file_io_handle = NULL;
 
@@ -388,8 +332,8 @@ int pyqcow_file_init(
 void pyqcow_file_free(
       pyqcow_file_t *pyqcow_file )
 {
-	libcerror_error_t *error    = NULL;
 	struct _typeobject *ob_type = NULL;
+	libcerror_error_t *error    = NULL;
 	static char *function       = "pyqcow_file_free";
 	int result                  = 0;
 
@@ -398,15 +342,6 @@ void pyqcow_file_free(
 		PyErr_Format(
 		 PyExc_ValueError,
 		 "%s: invalid file.",
-		 function );
-
-		return;
-	}
-	if( pyqcow_file->file == NULL )
-	{
-		PyErr_Format(
-		 PyExc_ValueError,
-		 "%s: invalid file - missing libqcow file.",
 		 function );
 
 		return;
@@ -432,24 +367,27 @@ void pyqcow_file_free(
 
 		return;
 	}
-	Py_BEGIN_ALLOW_THREADS
-
-	result = libqcow_file_free(
-	          &( pyqcow_file->file ),
-	          &error );
-
-	Py_END_ALLOW_THREADS
-
-	if( result != 1 )
+	if( pyqcow_file->file != NULL )
 	{
-		pyqcow_error_raise(
-		 error,
-		 PyExc_MemoryError,
-		 "%s: unable to free libqcow file.",
-		 function );
+		Py_BEGIN_ALLOW_THREADS
 
-		libcerror_error_free(
-		 &error );
+		result = libqcow_file_free(
+		          &( pyqcow_file->file ),
+		          &error );
+
+		Py_END_ALLOW_THREADS
+
+		if( result != 1 )
+		{
+			pyqcow_error_raise(
+			 error,
+			 PyExc_MemoryError,
+			 "%s: unable to free libqcow file.",
+			 function );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
 	ob_type->tp_free(
 	 (PyObject*) pyqcow_file );
@@ -514,9 +452,9 @@ PyObject *pyqcow_file_open(
 {
 	PyObject *string_object      = NULL;
 	libcerror_error_t *error     = NULL;
+	const char *filename_narrow  = NULL;
 	static char *function        = "pyqcow_file_open";
 	static char *keyword_list[]  = { "filename", "mode", NULL };
-	const char *filename_narrow  = NULL;
 	char *mode                   = NULL;
 	int result                   = 0;
 
@@ -570,8 +508,8 @@ PyObject *pyqcow_file_open(
 	if( result == -1 )
 	{
 		pyqcow_error_fetch_and_raise(
-	         PyExc_RuntimeError,
-		 "%s: unable to determine if string object is of type unicode.",
+		 PyExc_RuntimeError,
+		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
 		return( NULL );
@@ -587,7 +525,7 @@ PyObject *pyqcow_file_open(
 
 		result = libqcow_file_open_wide(
 		          pyqcow_file->file,
-	                  filename_wide,
+		          filename_wide,
 		          LIBQCOW_OPEN_READ,
 		          &error );
 
@@ -600,23 +538,23 @@ PyObject *pyqcow_file_open(
 		{
 			pyqcow_error_fetch_and_raise(
 			 PyExc_RuntimeError,
-			 "%s: unable to convert unicode string to UTF-8.",
+			 "%s: unable to convert Unicode string to UTF-8.",
 			 function );
 
 			return( NULL );
 		}
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libqcow_file_open(
 		          pyqcow_file->file,
-	                  filename_narrow,
+		          filename_narrow,
 		          LIBQCOW_OPEN_READ,
 		          &error );
 
@@ -647,17 +585,17 @@ PyObject *pyqcow_file_open(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pyqcow_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -669,16 +607,16 @@ PyObject *pyqcow_file_open(
 
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   string_object );
+		                   string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   string_object );
+		                   string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libqcow_file_open(
 		          pyqcow_file->file,
-	                  filename_narrow,
+		          filename_narrow,
 		          LIBQCOW_OPEN_READ,
 		          &error );
 
@@ -720,9 +658,9 @@ PyObject *pyqcow_file_open_file_object(
 {
 	PyObject *file_object       = NULL;
 	libcerror_error_t *error    = NULL;
-	char *mode                  = NULL;
-	static char *keyword_list[] = { "file_object", "mode", NULL };
 	static char *function       = "pyqcow_file_open_file_object";
+	static char *keyword_list[] = { "file_object", "mode", NULL };
+	char *mode                  = NULL;
 	int result                  = 0;
 
 	if( pyqcow_file == NULL )
@@ -754,6 +692,46 @@ PyObject *pyqcow_file_open_file_object(
 		 mode );
 
 		return( NULL );
+	}
+	PyErr_Clear();
+
+	result = PyObject_HasAttrString(
+	          file_object,
+	          "read" );
+
+	if( result != 1 )
+	{
+		PyErr_Format(
+		 PyExc_TypeError,
+		 "%s: unsupported file object - missing read attribute.",
+		 function );
+
+		return( NULL );
+	}
+	PyErr_Clear();
+
+	result = PyObject_HasAttrString(
+	          file_object,
+	          "seek" );
+
+	if( result != 1 )
+	{
+		PyErr_Format(
+		 PyExc_TypeError,
+		 "%s: unsupported file object - missing seek attribute.",
+		 function );
+
+		return( NULL );
+	}
+	if( pyqcow_file->file_io_handle != NULL )
+	{
+		pyqcow_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: invalid file - file IO handle already set.",
+		 function );
+
+		goto on_error;
 	}
 	if( pyqcow_file_object_initialize(
 	     &( pyqcow_file->file_io_handle ),
@@ -866,7 +844,7 @@ PyObject *pyqcow_file_close(
 		{
 			pyqcow_error_raise(
 			 error,
-			 PyExc_IOError,
+			 PyExc_MemoryError,
 			 "%s: unable to free libbfio file IO handle.",
 			 function );
 
@@ -882,6 +860,62 @@ PyObject *pyqcow_file_close(
 	return( Py_None );
 }
 
+/* Determines if the file is locked
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyqcow_file_is_locked(
+           pyqcow_file_t *pyqcow_file,
+           PyObject *arguments PYQCOW_ATTRIBUTE_UNUSED )
+{
+	libcerror_error_t *error = NULL;
+	static char *function    = "pyqcow_file_is_locked";
+	int result               = 0;
+
+	PYQCOW_UNREFERENCED_PARAMETER( arguments )
+
+	if( pyqcow_file == NULL )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid file.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libqcow_file_is_locked(
+	          pyqcow_file->file,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result == -1 )
+	{
+		pyqcow_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to determine if file is locked.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( NULL );
+	}
+	if( result != 0 )
+	{
+		Py_IncRef(
+		 (PyObject *) Py_True );
+
+		return( Py_True );
+	}
+	Py_IncRef(
+	 (PyObject *) Py_False );
+
+	return( Py_False );
+}
+
 /* Reads data at the current offset into a buffer
  * Returns a Python object if successful or NULL on error
  */
@@ -890,18 +924,20 @@ PyObject *pyqcow_file_read_buffer(
            PyObject *arguments,
            PyObject *keywords )
 {
-	libcerror_error_t *error    = NULL;
+	PyObject *integer_object    = NULL;
 	PyObject *string_object     = NULL;
+	libcerror_error_t *error    = NULL;
+	char *buffer                = NULL;
 	static char *function       = "pyqcow_file_read_buffer";
 	static char *keyword_list[] = { "size", NULL };
-	char *buffer                = NULL;
 	ssize_t read_count          = 0;
-	int read_size               = -1;
+	int64_t read_size           = 0;
+	int result                  = 0;
 
 	if( pyqcow_file == NULL )
 	{
 		PyErr_Format(
-		 PyExc_TypeError,
+		 PyExc_ValueError,
 		 "%s: invalid file.",
 		 function );
 
@@ -910,24 +946,130 @@ PyObject *pyqcow_file_read_buffer(
 	if( PyArg_ParseTupleAndKeywords(
 	     arguments,
 	     keywords,
-	     "|i",
+	     "|O",
 	     keyword_list,
-	     &read_size ) == 0 )
+	     &integer_object ) == 0 )
 	{
 		return( NULL );
+	}
+	if( integer_object == NULL )
+	{
+		result = 0;
+	}
+	else
+	{
+		result = PyObject_IsInstance(
+		          integer_object,
+		          (PyObject *) &PyLong_Type );
+
+		if( result == -1 )
+		{
+			pyqcow_error_fetch_and_raise(
+			 PyExc_RuntimeError,
+			 "%s: unable to determine if integer object is of type long.",
+			 function );
+
+			return( NULL );
+		}
+#if PY_MAJOR_VERSION < 3
+		else if( result == 0 )
+		{
+			PyErr_Clear();
+
+			result = PyObject_IsInstance(
+			          integer_object,
+			          (PyObject *) &PyInt_Type );
+
+			if( result == -1 )
+			{
+				pyqcow_error_fetch_and_raise(
+				 PyExc_RuntimeError,
+				 "%s: unable to determine if integer object is of type int.",
+				 function );
+
+				return( NULL );
+			}
+		}
+#endif
+	}
+	if( result != 0 )
+	{
+		if( pyqcow_integer_signed_copy_to_64bit(
+		     integer_object,
+		     &read_size,
+		     &error ) != 1 )
+		{
+			pyqcow_error_raise(
+			 error,
+			 PyExc_IOError,
+			 "%s: unable to convert integer object into read size.",
+			 function );
+
+			libcerror_error_free(
+			 &error );
+
+			return( NULL );
+		}
+	}
+	else if( ( integer_object == NULL )
+	      || ( integer_object == Py_None ) )
+	{
+		Py_BEGIN_ALLOW_THREADS
+
+		result = libqcow_file_get_media_size(
+		          pyqcow_file->file,
+		          (size64_t *) &read_size,
+		          &error );
+
+		Py_END_ALLOW_THREADS
+
+		if( result != 1 )
+		{
+			pyqcow_error_raise(
+			 error,
+			 PyExc_IOError,
+			 "%s: unable to retrieve media size.",
+			 function );
+
+			libcerror_error_free(
+			 &error );
+
+			return( NULL );
+		}
+	}
+	else
+	{
+		PyErr_Format(
+		 PyExc_TypeError,
+		 "%s: unsupported integer object type.",
+		 function );
+
+		return( NULL );
+	}
+	if( read_size == 0 )
+	{
+#if PY_MAJOR_VERSION >= 3
+		string_object = PyBytes_FromString(
+		                 "" );
+#else
+		string_object = PyString_FromString(
+		                 "" );
+#endif
+		return( string_object );
 	}
 	if( read_size < 0 )
 	{
 		PyErr_Format(
 		 PyExc_ValueError,
-		 "%s: invalid argument read size value less than zero.",
+		 "%s: invalid read size value less than zero.",
 		 function );
 
 		return( NULL );
 	}
-	/* Make sure the data fits into the memory buffer
+	/* Make sure the data fits into a memory buffer
 	 */
-	if( read_size > INT_MAX )
+	if( ( read_size > (int64_t) INT_MAX )
+	 || ( read_size > (int64_t) SSIZE_MAX ) )
 	{
 		PyErr_Format(
 		 PyExc_ValueError,
@@ -939,14 +1081,16 @@ PyObject *pyqcow_file_read_buffer(
 #if PY_MAJOR_VERSION >= 3
 	string_object = PyBytes_FromStringAndSize(
 	                 NULL,
-	                 read_size );
+	                 (Py_ssize_t) read_size );
 
 	buffer = PyBytes_AsString(
 	          string_object );
 #else
+	/* Note that a size of 0 is not supported
+	 */
 	string_object = PyString_FromStringAndSize(
 	                 NULL,
-	                 read_size );
+	                 (Py_ssize_t) read_size );
 
 	buffer = PyString_AsString(
 	          string_object );
@@ -961,7 +1105,7 @@ PyObject *pyqcow_file_read_buffer(
 
 	Py_END_ALLOW_THREADS
 
-	if( read_count <= -1 )
+	if( read_count == -1 )
 	{
 		pyqcow_error_raise(
 		 error,
@@ -997,7 +1141,7 @@ PyObject *pyqcow_file_read_buffer(
 	return( string_object );
 }
 
-/* Reads data at a specific offset
+/* Reads data at a specific offset into a buffer
  * Returns a Python object if successful or NULL on error
  */
 PyObject *pyqcow_file_read_buffer_at_offset(
@@ -1005,19 +1149,21 @@ PyObject *pyqcow_file_read_buffer_at_offset(
            PyObject *arguments,
            PyObject *keywords )
 {
-	libcerror_error_t *error    = NULL;
+	PyObject *integer_object    = NULL;
 	PyObject *string_object     = NULL;
+	libcerror_error_t *error    = NULL;
+	char *buffer                = NULL;
 	static char *function       = "pyqcow_file_read_buffer_at_offset";
 	static char *keyword_list[] = { "size", "offset", NULL };
-	char *buffer                = NULL;
-	off64_t read_offset         = 0;
 	ssize_t read_count          = 0;
-	int read_size               = 0;
+	off64_t read_offset         = 0;
+	int64_t read_size           = 0;
+	int result                  = 0;
 
 	if( pyqcow_file == NULL )
 	{
 		PyErr_Format(
-		 PyExc_TypeError,
+		 PyExc_ValueError,
 		 "%s: invalid file.",
 		 function );
 
@@ -1026,25 +1172,98 @@ PyObject *pyqcow_file_read_buffer_at_offset(
 	if( PyArg_ParseTupleAndKeywords(
 	     arguments,
 	     keywords,
-	     "i|L",
+	     "OL",
 	     keyword_list,
-	     &read_size,
+	     &integer_object,
 	     &read_offset ) == 0 )
 	{
 		return( NULL );
+	}
+	result = PyObject_IsInstance(
+	          integer_object,
+	          (PyObject *) &PyLong_Type );
+
+	if( result == -1 )
+	{
+		pyqcow_error_fetch_and_raise(
+		 PyExc_RuntimeError,
+		 "%s: unable to determine if integer object is of type long.",
+		 function );
+
+		return( NULL );
+	}
+#if PY_MAJOR_VERSION < 3
+	else if( result == 0 )
+	{
+		PyErr_Clear();
+
+		result = PyObject_IsInstance(
+		          integer_object,
+		          (PyObject *) &PyInt_Type );
+
+		if( result == -1 )
+		{
+			pyqcow_error_fetch_and_raise(
+			 PyExc_RuntimeError,
+			 "%s: unable to determine if integer object is of type int.",
+			 function );
+
+			return( NULL );
+		}
+	}
+#endif
+	if( result != 0 )
+	{
+		if( pyqcow_integer_signed_copy_to_64bit(
+		     integer_object,
+		     &read_size,
+		     &error ) != 1 )
+		{
+			pyqcow_error_raise(
+			 error,
+			 PyExc_IOError,
+			 "%s: unable to convert integer object into read size.",
+			 function );
+
+			libcerror_error_free(
+			 &error );
+
+			return( NULL );
+		}
+	}
+	else
+	{
+		PyErr_Format(
+		 PyExc_TypeError,
+		 "%s: unsupported integer object type.",
+		 function );
+
+		return( NULL );
+	}
+	if( read_size == 0 )
+	{
+#if PY_MAJOR_VERSION >= 3
+		string_object = PyBytes_FromString(
+		                 "" );
+#else
+		string_object = PyString_FromString(
+		                 "" );
+#endif
+		return( string_object );
 	}
 	if( read_size < 0 )
 	{
 		PyErr_Format(
 		 PyExc_ValueError,
-		 "%s: invalid argument read size value less than zero.",
+		 "%s: invalid read size value less than zero.",
 		 function );
 
 		return( NULL );
 	}
-	/* Make sure the data fits into the memory buffer
+	/* Make sure the data fits into a memory buffer
 	 */
-	if( read_size > INT_MAX )
+	if( ( read_size > (int64_t) INT_MAX )
+	 || ( read_size > (int64_t) SSIZE_MAX ) )
 	{
 		PyErr_Format(
 		 PyExc_ValueError,
@@ -1057,24 +1276,24 @@ PyObject *pyqcow_file_read_buffer_at_offset(
 	{
 		PyErr_Format(
 		 PyExc_ValueError,
-		 "%s: invalid argument read offset value less than zero.",
+		 "%s: invalid read offset value less than zero.",
 		 function );
 
 		return( NULL );
 	}
-	/* Make sure the data fits into the memory buffer
-	 */
 #if PY_MAJOR_VERSION >= 3
 	string_object = PyBytes_FromStringAndSize(
 	                 NULL,
-	                 read_size );
+	                 (Py_ssize_t) read_size );
 
 	buffer = PyBytes_AsString(
 	          string_object );
 #else
+	/* Note that a size of 0 is not supported
+	 */
 	string_object = PyString_FromStringAndSize(
 	                 NULL,
-	                 read_size );
+	                 (Py_ssize_t) read_size );
 
 	buffer = PyString_AsString(
 	          string_object );
@@ -1090,7 +1309,7 @@ PyObject *pyqcow_file_read_buffer_at_offset(
 
 	Py_END_ALLOW_THREADS
 
-	if( read_count <= -1 )
+	if( read_count == -1 )
 	{
 		pyqcow_error_raise(
 		 error,
@@ -1126,7 +1345,7 @@ PyObject *pyqcow_file_read_buffer_at_offset(
 	return( string_object );
 }
 
-/* Seeks a certain offset in the data
+/* Seeks a certain offset
  * Returns a Python object if successful or NULL on error
  */
 PyObject *pyqcow_file_seek_offset(
@@ -1143,7 +1362,7 @@ PyObject *pyqcow_file_seek_offset(
 	if( pyqcow_file == NULL )
 	{
 		PyErr_Format(
-		 PyExc_TypeError,
+		 PyExc_ValueError,
 		 "%s: invalid file.",
 		 function );
 
@@ -1188,17 +1407,17 @@ PyObject *pyqcow_file_seek_offset(
 	return( Py_None );
 }
 
-/* Retrieves the current offset in the data
+/* Retrieves the current offset of the (media) data
  * Returns a Python object if successful or NULL on error
  */
 PyObject *pyqcow_file_get_offset(
            pyqcow_file_t *pyqcow_file,
            PyObject *arguments PYQCOW_ATTRIBUTE_UNUSED )
 {
-	libcerror_error_t *error = NULL;
 	PyObject *integer_object = NULL;
+	libcerror_error_t *error = NULL;
 	static char *function    = "pyqcow_file_get_offset";
-	off64_t current_offset   = 0;
+	off64_t offset           = 0;
 	int result               = 0;
 
 	PYQCOW_UNREFERENCED_PARAMETER( arguments )
@@ -1206,7 +1425,7 @@ PyObject *pyqcow_file_get_offset(
 	if( pyqcow_file == NULL )
 	{
 		PyErr_Format(
-		 PyExc_TypeError,
+		 PyExc_ValueError,
 		 "%s: invalid file.",
 		 function );
 
@@ -1216,17 +1435,17 @@ PyObject *pyqcow_file_get_offset(
 
 	result = libqcow_file_get_offset(
 	          pyqcow_file->file,
-	          &current_offset,
+	          &offset,
 	          &error );
 
 	Py_END_ALLOW_THREADS
 
-	if( result != 1 )
+	if( result == -1 )
 	{
 		pyqcow_error_raise(
 		 error,
 		 PyExc_IOError,
-		 "%s: unable to retrieve offset.",
+		 "%s: unable to retrieve current offset of the.",
 		 function );
 
 		libcerror_error_free(
@@ -1234,41 +1453,57 @@ PyObject *pyqcow_file_get_offset(
 
 		return( NULL );
 	}
+	else if( result == 0 )
+	{
+		Py_IncRef(
+		 Py_None );
+
+		return( Py_None );
+	}
 	integer_object = pyqcow_integer_signed_new_from_64bit(
-	                  (int64_t) current_offset );
+	                  (int64_t) offset );
 
 	return( integer_object );
 }
 
-/* Retrieves the media size
+/* Sets the parent file
  * Returns a Python object if successful or NULL on error
  */
-PyObject *pyqcow_file_get_media_size(
+PyObject *pyqcow_file_set_parent(
            pyqcow_file_t *pyqcow_file,
-           PyObject *arguments PYQCOW_ATTRIBUTE_UNUSED )
+           PyObject *arguments,
+           PyObject *keywords )
 {
-	libcerror_error_t *error = NULL;
-	PyObject *integer_object = NULL;
-	static char *function    = "pyqcow_file_get_media_size";
-	size64_t media_size      = 0;
-	int result               = 0;
-
-	PYQCOW_UNREFERENCED_PARAMETER( arguments )
+	libcerror_error_t *error    = NULL;
+	pyqcow_file_t *parent_file  = NULL;
+	static char *function       = "pyqcow_file_set_parent";
+	static char *keyword_list[] = { "parent_file", NULL };
+	int result                  = 0;
 
 	if( pyqcow_file == NULL )
 	{
 		PyErr_Format(
-		 PyExc_TypeError,
+		 PyExc_ValueError,
 		 "%s: invalid file.",
 		 function );
 
 		return( NULL );
 	}
+	if( PyArg_ParseTupleAndKeywords(
+	     arguments,
+	     keywords,
+	     "O!",
+	     keyword_list,
+	     &pyqcow_file_type_object,
+	     &parent_file ) == 0)
+	{
+		return( NULL );
+	}
 	Py_BEGIN_ALLOW_THREADS
 
-	result = libqcow_file_get_media_size(
+	result = libqcow_file_set_parent_file(
 	          pyqcow_file->file,
-	          &media_size,
+	          parent_file->file,
 	          &error );
 
 	Py_END_ALLOW_THREADS
@@ -1278,7 +1513,7 @@ PyObject *pyqcow_file_get_media_size(
 		pyqcow_error_raise(
 		 error,
 		 PyExc_IOError,
-		 "%s: failed to retrieve media size.",
+		 "%s: unable to set parent file.",
 		 function );
 
 		libcerror_error_free(
@@ -1286,10 +1521,10 @@ PyObject *pyqcow_file_get_media_size(
 
 		return( NULL );
 	}
-	integer_object = pyqcow_integer_unsigned_new_from_64bit(
-	                  (uint64_t) media_size );
+	Py_IncRef(
+	 Py_None );
 
-	return( integer_object );
+	return( Py_None );
 }
 
 /* Sets the password
@@ -1364,5 +1599,179 @@ PyObject *pyqcow_file_set_password(
 	 Py_None );
 
 	return( Py_None );
+}
+
+/* Retrieves the media size
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyqcow_file_get_media_size(
+           pyqcow_file_t *pyqcow_file,
+           PyObject *arguments PYQCOW_ATTRIBUTE_UNUSED )
+{
+	libcerror_error_t *error = NULL;
+	PyObject *integer_object = NULL;
+	static char *function    = "pyqcow_file_get_media_size";
+	size64_t media_size      = 0;
+	int result               = 0;
+
+	PYQCOW_UNREFERENCED_PARAMETER( arguments )
+
+	if( pyqcow_file == NULL )
+	{
+		PyErr_Format(
+		 PyExc_TypeError,
+		 "%s: invalid file.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libqcow_file_get_media_size(
+	          pyqcow_file->file,
+	          &media_size,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
+	{
+		pyqcow_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: failed to retrieve media size.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		return( NULL );
+	}
+	integer_object = pyqcow_integer_unsigned_new_from_64bit(
+	                  (uint64_t) media_size );
+
+	return( integer_object );
+}
+
+/* Retrieves the backing filename
+ * Returns a Python object if successful or NULL on error
+ */
+PyObject *pyqcow_file_get_backing_filename(
+           pyqcow_file_t *pyqcow_file,
+           PyObject *arguments PYQCOW_ATTRIBUTE_UNUSED )
+{
+	PyObject *string_object  = NULL;
+	libcerror_error_t *error = NULL;
+	const char *errors       = NULL;
+	static char *function    = "pyqcow_file_get_backing_filename";
+	char *utf8_string        = NULL;
+	size_t utf8_string_size  = 0;
+	int result               = 0;
+
+	PYQCOW_UNREFERENCED_PARAMETER( arguments )
+
+	if( pyqcow_file == NULL )
+	{
+		PyErr_Format(
+		 PyExc_ValueError,
+		 "%s: invalid file.",
+		 function );
+
+		return( NULL );
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libqcow_file_get_utf8_backing_filename_size(
+	          pyqcow_file->file,
+	          &utf8_string_size,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result == -1 )
+	{
+		pyqcow_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to determine size of backing filename as UTF-8 string.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		goto on_error;
+	}
+	else if( ( result == 0 )
+	      || ( utf8_string_size == 0 ) )
+	{
+		Py_IncRef(
+		 Py_None );
+
+		return( Py_None );
+	}
+	utf8_string = (char *) PyMem_Malloc(
+	                        sizeof( char ) * utf8_string_size );
+
+	if( utf8_string == NULL )
+	{
+		PyErr_Format(
+		 PyExc_MemoryError,
+		 "%s: unable to create UTF-8 string.",
+		 function );
+
+		goto on_error;
+	}
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libqcow_file_get_utf8_backing_filename(
+	          pyqcow_file->file,
+	          (uint8_t *) utf8_string,
+	          utf8_string_size,
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
+	{
+		pyqcow_error_raise(
+		 error,
+		 PyExc_IOError,
+		 "%s: unable to retrieve backing filename as UTF-8 string.",
+		 function );
+
+		libcerror_error_free(
+		 &error );
+
+		goto on_error;
+	}
+	/* Pass the string length to PyUnicode_DecodeUTF8 otherwise it makes
+	 * the end of string character is part of the string
+	 */
+	string_object = PyUnicode_DecodeUTF8(
+	                 utf8_string,
+	                 (Py_ssize_t) utf8_string_size - 1,
+	                 errors );
+
+	if( string_object == NULL )
+	{
+		PyErr_Format(
+		 PyExc_IOError,
+		 "%s: unable to convert UTF-8 string into Unicode object.",
+		 function );
+
+		goto on_error;
+	}
+	PyMem_Free(
+	 utf8_string );
+
+	return( string_object );
+
+on_error:
+	if( utf8_string != NULL )
+	{
+		PyMem_Free(
+		 utf8_string );
+	}
+	return( NULL );
 }
 

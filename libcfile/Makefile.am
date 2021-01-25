@@ -5,7 +5,7 @@ AM_CPPFLAGS = \
 	@LIBCERROR_CPPFLAGS@ \
 	@LIBCLOCALE_CPPFLAGS@ \
 	@LIBCNOTIFY_CPPFLAGS@ \
-	@LIBUNA_CPPFLAGS@
+	@LIBUNA_CPPFLAGS@ 
 
 noinst_LTLIBRARIES = libcfile.la
 
@@ -22,7 +22,8 @@ libcfile_la_SOURCES = \
 	libcfile_support.c libcfile_support.h \
 	libcfile_system_string.c libcfile_system_string.h \
 	libcfile_types.h \
-	libcfile_unused.h
+	libcfile_unused.h \
+	libcfile_winapi.c libcfile_winapi.h
 endif
 
 MAINTAINERCLEANFILES = \

@@ -2,7 +2,7 @@ if HAVE_LOCAL_LIBCNOTIFY
 AM_CPPFLAGS = \
 	-I$(top_srcdir)/include \
 	-I$(top_srcdir)/common \
-	@LIBCERROR_CPPFLAGS@
+	@LIBCERROR_CPPFLAGS@ 
 
 noinst_LTLIBRARIES = libcnotify.la
 
