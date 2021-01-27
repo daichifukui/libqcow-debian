@@ -1,4 +1,4 @@
-libqcow (20201213-1) UNRELEASED; urgency=medium
+libqcow (20201213-1) unstable; urgency=medium
 
   [ Samuel Henrique ]
   * Configure git-buildpackage for Debian
@@ -23,7 +23,10 @@ libqcow (20201213-1) UNRELEASED; urgency=medium
   * Update debian/copyright
   * Fix build on riscv64 (Closes: #978486)
 
- -- Sophie Brun <sophie@offensive-security.com>  Mon, 25 Jan 2021 16:12:24 +0100
+  [ Sébastien Delafond ]
+  * Disable memory tests on riscv-64 (Closes: #978486)
+
+ -- Sebastien Delafond <seb@debian.org>  Wed, 27 Jan 2021 10:01:54 +0100
 
 libqcow (20181227-1.1) unstable; urgency=low
 
