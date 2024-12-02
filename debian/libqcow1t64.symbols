@@ -1,5 +1,6 @@
 libqcow.so.1 libqcow1t64 #MINVER#
 * Build-Depends-Package: libqcow-dev
+ (optional|regex)^libbfio_.* 0
  (optional|regex)^libcaes_.* 0
  (optional|regex)^libcdata_.* 0
  (optional|regex)^libcerror_.* 0
