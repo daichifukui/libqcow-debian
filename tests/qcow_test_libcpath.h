@@ -1,7 +1,7 @@
 /*
  * The libcpath header wrapper
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -42,7 +42,7 @@
 
 #include <libcpath.h>
 
-#endif /* !defined( _QCOW_TEST_LIBCPATH_H ) */
+#endif /* defined( HAVE_LOCAL_LIBCPATH ) */
 
 #endif /* !defined( _QCOW_TEST_LIBCPATH_H ) */
 

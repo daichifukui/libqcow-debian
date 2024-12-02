@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2008-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -30,7 +30,11 @@
 
 #include <libcsplit/extern.h>
 
+#if defined( __CYGWIN__ ) || defined( __MINGW32__ )
+#define LIBCSPLIT_EXTERN_VARIABLE	extern
+#else
 #define LIBCSPLIT_EXTERN_VARIABLE	LIBCSPLIT_EXTERN
+#endif
 
 #else
 #define LIBCSPLIT_EXTERN		/* extern */

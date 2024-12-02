@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2012-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2012-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCTHREADS_VERSION				20200508
+#define LIBCTHREADS_VERSION				20240102
 
 /* The libcthreads version string
  */
-#define LIBCTHREADS_VERSION_STRING			"20200508"
+#define LIBCTHREADS_VERSION_STRING			"20240102"
 
 /* The comparison function definitions
  */

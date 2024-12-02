@@ -22,9 +22,7 @@ AC_DEFUN([AX_QCOWTOOLS_CHECK_LOCAL],
   ])
 
   dnl Headers included in qcowtools/qcowmount.c
-  AC_CHECK_HEADERS([errno.h])
-
-  AC_HEADER_TIME
+  AC_CHECK_HEADERS([errno.h sys/time.h])
 
   dnl Functions included in qcowtools/mount_file_system.c and qcowtools/mount_file_entry.c
   AS_IF(

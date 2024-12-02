@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -30,7 +30,11 @@
 
 #include <libclocale/extern.h>
 
+#if defined( __CYGWIN__ ) || defined( __MINGW32__ )
+#define LIBCLOCALE_EXTERN_VARIABLE	extern
+#else
 #define LIBCLOCALE_EXTERN_VARIABLE	LIBCLOCALE_EXTERN
+#endif
 
 #else
 #define LIBCLOCALE_EXTERN		/* extern */

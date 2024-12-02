@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -33,11 +33,11 @@
  * for local use of libfdata
  */
 #else
-#define LIBFDATA_VERSION						20201129
+#define LIBFDATA_VERSION						20240114
 
 /* The libfdata version string
  */
-#define LIBFDATA_VERSION_STRING						"20201129"
+#define LIBFDATA_VERSION_STRING						"20240114"
 
 /* The library flag definitions
  */

@@ -1,7 +1,7 @@
 /*
  * Python object wrapper of libqcow_file_t
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -48,6 +48,10 @@ struct pyqcow_file
 	/* The libbfio file IO handle
 	 */
 	libbfio_handle_t *file_io_handle;
+
+	/* The parent file object
+	 */
+	PyObject *parent_file_object;
 };
 
 extern PyMethodDef pyqcow_file_object_methods[];

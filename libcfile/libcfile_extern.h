@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2008-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -30,7 +30,11 @@
 
 #include <libcfile/extern.h>
 
+#if defined( __CYGWIN__ ) || defined( __MINGW32__ )
+#define LIBCFILE_EXTERN_VARIABLE	extern
+#else
 #define LIBCFILE_EXTERN_VARIABLE	LIBCFILE_EXTERN
+#endif
 
 #else
 #define LIBCFILE_EXTERN		/* extern */

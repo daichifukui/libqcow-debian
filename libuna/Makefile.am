@@ -26,6 +26,24 @@ libuna_la_SOURCES = \
 	libuna_codepage_iso_8859_16.c libuna_codepage_iso_8859_16.h \
 	libuna_codepage_koi8_r.c libuna_codepage_koi8_r.h \
 	libuna_codepage_koi8_u.c libuna_codepage_koi8_u.h \
+	libuna_codepage_mac_arabic.c libuna_codepage_mac_arabic.h \
+	libuna_codepage_mac_celtic.c libuna_codepage_mac_celtic.h \
+	libuna_codepage_mac_centraleurroman.c libuna_codepage_mac_centraleurroman.h \
+	libuna_codepage_mac_croatian.c libuna_codepage_mac_croatian.h \
+	libuna_codepage_mac_cyrillic.c libuna_codepage_mac_cyrillic.h \
+	libuna_codepage_mac_dingbats.c libuna_codepage_mac_dingbats.h \
+	libuna_codepage_mac_farsi.c libuna_codepage_mac_farsi.h \
+	libuna_codepage_mac_gaelic.c libuna_codepage_mac_gaelic.h \
+	libuna_codepage_mac_greek.c libuna_codepage_mac_greek.h \
+	libuna_codepage_mac_icelandic.c libuna_codepage_mac_icelandic.h \
+	libuna_codepage_mac_inuit.c libuna_codepage_mac_inuit.h \
+	libuna_codepage_mac_roman.c libuna_codepage_mac_roman.h \
+	libuna_codepage_mac_romanian.c libuna_codepage_mac_romanian.h \
+	libuna_codepage_mac_russian.c libuna_codepage_mac_russian.h \
+	libuna_codepage_mac_symbol.c libuna_codepage_mac_symbol.h \
+	libuna_codepage_mac_thai.c libuna_codepage_mac_thai.h \
+	libuna_codepage_mac_turkish.c libuna_codepage_mac_turkish.h \
+	libuna_codepage_mac_ukrainian.c libuna_codepage_mac_ukrainian.h \
 	libuna_codepage_windows_874.c libuna_codepage_windows_874.h \
 	libuna_codepage_windows_932.c libuna_codepage_windows_932.h \
 	libuna_codepage_windows_936.c libuna_codepage_windows_936.h \
@@ -63,9 +81,11 @@ MAINTAINERCLEANFILES = \
 	Makefile.in
 
 distclean: clean
-	/bin/rm -f Makefile
+	-rm -f Makefile
 
-splint:
+sources-local: $(BUILT_SOURCES)
+
+splint-local:
 	@echo "Running splint on libuna ..."
 	-splint -preproc -redef $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(libuna_la_SOURCES)
 

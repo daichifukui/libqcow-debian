@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2012-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2012-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -30,7 +30,11 @@
 
 #include <libcthreads/extern.h>
 
+#if defined( __CYGWIN__ ) || defined( __MINGW32__ )
+#define LIBCTHREADS_EXTERN_VARIABLE	extern
+#else
 #define LIBCTHREADS_EXTERN_VARIABLE	LIBCTHREADS_EXTERN
+#endif
 
 #else
 #define LIBCTHREADS_EXTERN		/* extern */
