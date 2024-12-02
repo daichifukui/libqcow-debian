@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -33,11 +33,11 @@
  * for local use of libfcache
  */
 #else
-#define LIBFCACHE_VERSION					20200708
+#define LIBFCACHE_VERSION					20240112
 
 /* The libfcache version string
  */
-#define LIBFCACHE_VERSION_STRING				"20200708"
+#define LIBFCACHE_VERSION_STRING				"20240112"
 
 /* The cache value flags definitions
  */
@@ -52,7 +52,7 @@ enum LIBFCACHE_CACHE_VALUE_FLAGS
 	LIBFCACHE_CACHE_VALUE_FLAG_MANAGED			= 0x01
 };
 
-#endif
+#endif /* !defined( HAVE_LOCAL_LIBFCACHE ) */
 
-#endif
+#endif /* !defined( _LIBFCACHE_INTERNAL_DEFINITIONS_H ) */
 

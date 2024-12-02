@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2008-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCSPLIT_VERSION			20200703
+#define LIBCSPLIT_VERSION			20240110
 
 /* The libcsplit version string
  */
-#define LIBCSPLIT_VERSION_STRING		"20200703"
+#define LIBCSPLIT_VERSION_STRING		"20240110"
 
 #endif /* !defined( HAVE_LOCAL_LIBCSPLIT ) */
 

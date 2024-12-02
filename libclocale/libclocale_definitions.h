@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -34,11 +34,11 @@
  */
 #else
 
-#define LIBCLOCALE_VERSION					20200913
+#define LIBCLOCALE_VERSION					20240107
 
 /* The libclocale version string
  */
-#define LIBCLOCALE_VERSION_STRING				"20200913"
+#define LIBCLOCALE_VERSION_STRING				"20240107"
 
 /* The codepage feature flag definitions
  */

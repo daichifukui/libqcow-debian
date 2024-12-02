@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2008-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -35,11 +35,11 @@
  */
 #else
 
-#define LIBCNOTIFY_VERSION				20200913
+#define LIBCNOTIFY_VERSION				20240108
 
 /* The libcnotify version string
  */
-#define LIBCNOTIFY_VERSION_STRING			"20200913"
+#define LIBCNOTIFY_VERSION_STRING			"20240108"
 
 /* The print data flags
  */

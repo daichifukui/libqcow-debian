@@ -1,7 +1,7 @@
 /*
  * File functions
  *
- * Copyright (C) 2008-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2008-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -2469,6 +2469,10 @@ ssize_t libcfile_file_write_buffer_with_error_code(
 	}
 	internal_file->current_offset += write_count;
 
+	if( (size64_t) internal_file->current_offset > internal_file->size )
+	{
+		internal_file->size = (size64_t) internal_file->current_offset;
+	}
 	return( write_count );
 }
 
@@ -2567,6 +2571,10 @@ ssize_t libcfile_file_write_buffer_with_error_code(
 	}
 	internal_file->current_offset += write_count;
 
+	if( (size64_t) internal_file->current_offset > internal_file->size )
+	{
+		internal_file->size = (size64_t) internal_file->current_offset;
+	}
 	return( write_count );
 }
 
@@ -3384,7 +3392,10 @@ int libcfile_internal_file_get_size(
 	ssize_t read_count        = 0;
 	off64_t current_offset    = 0;
 	off64_t offset            = 0;
+
+#if defined( BLKGETSIZE64 ) || defined( DIOCGMEDIASIZE ) || defined( DIOCGDINFO ) || ( defined( DKIOCGETBLOCKCOUNT ) && defined( DKIOCGETBLOCKSIZE ) )
 	uint32_t error_code       = 0;
+#endif
 
 #if !defined( DIOCGMEDIASIZE ) && defined( DIOCGDINFO )
 	struct disklabel disk_label;
@@ -3647,7 +3658,8 @@ int libcfile_internal_file_get_size(
 				safe_size = (size64_t) ( block_count * bytes_per_sector );
 			}
 		}
-#endif
+#endif /* defined( BLKGETSIZE64 ) || defined( DIOCGMEDIASIZE ) || defined( DIOCGDINFO ) || ( defined( DKIOCGETBLOCKCOUNT ) && defined( DKIOCGETBLOCKSIZE ) ) */
+
 		if( read_count <= 0 )
 		{
 			/* Try to seek the end of the file and determine the size based on the offset

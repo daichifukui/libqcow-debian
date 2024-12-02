@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -37,11 +37,11 @@
  * for local use of libqcow
  */
 #else
-#define LIBQCOW_VERSION						20201213
+#define LIBQCOW_VERSION						20240308
 
 /* The version string
  */
-#define LIBQCOW_VERSION_STRING					"20201213"
+#define LIBQCOW_VERSION_STRING					"20240308"
 
 /* The access flags definitions
  * bit 1        set to 1 for read access
@@ -92,7 +92,7 @@ enum LIBQCOW_COMPRESSION_LEVELS
 	LIBQCOW_COMPRESSION_LEVEL_BEST				= 2,
 };
 
-/* The maximum number of cache entries defintions
+/* The maximum number of cache entries definitions
  */
 #define LIBQCOW_MAXIMUM_CACHE_ENTRIES_LEVEL2_TABLES		64
 #define LIBQCOW_MAXIMUM_CACHE_ENTRIES_CLUSTER_BLOCKS		128

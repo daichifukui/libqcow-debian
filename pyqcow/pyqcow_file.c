@@ -1,7 +1,7 @@
 /*
  * Python object wrapper of libqcow_file_t
  *
- * Copyright (C) 2010-2020, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2024, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -306,8 +306,9 @@ int pyqcow_file_init(
 	}
 	/* Make sure libqcow file is set to NULL
 	 */
-	pyqcow_file->file           = NULL;
-	pyqcow_file->file_io_handle = NULL;
+	pyqcow_file->file               = NULL;
+	pyqcow_file->file_io_handle     = NULL;
+	pyqcow_file->parent_file_object = NULL;
 
 	if( libqcow_file_initialize(
 	     &( pyqcow_file->file ),
@@ -367,6 +368,15 @@ void pyqcow_file_free(
 
 		return;
 	}
+	if( pyqcow_file->file_io_handle != NULL )
+	{
+		if( pyqcow_file_close(
+		     pyqcow_file,
+		     NULL ) == NULL )
+		{
+			return;
+		}
+	}
 	if( pyqcow_file->file != NULL )
 	{
 		Py_BEGIN_ALLOW_THREADS
@@ -388,6 +398,11 @@ void pyqcow_file_free(
 			libcerror_error_free(
 			 &error );
 		}
+	}
+	if( pyqcow_file->parent_file_object != NULL )
+	{
+		Py_DecRef(
+		 pyqcow_file->parent_file_object );
 	}
 	ob_type->tp_free(
 	 (PyObject*) pyqcow_file );
@@ -519,8 +534,14 @@ PyObject *pyqcow_file_open(
 		PyErr_Clear();
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+#if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
+		filename_wide = (wchar_t *) PyUnicode_AsWideCharString(
+		                             string_object,
+		                             NULL );
+#else
 		filename_wide = (wchar_t *) PyUnicode_AsUnicode(
 		                             string_object );
+#endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libqcow_file_open_wide(
@@ -530,6 +551,11 @@ PyObject *pyqcow_file_open(
 		          &error );
 
 		Py_END_ALLOW_THREADS
+
+#if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
+		PyMem_Free(
+		 filename_wide );
+#endif
 #else
 		utf8_string_object = PyUnicode_AsUTF8String(
 		                      string_object );
@@ -1521,6 +1547,11 @@ PyObject *pyqcow_file_set_parent(
 
 		return( NULL );
 	}
+	pyqcow_file->parent_file_object = (PyObject *) parent_file;
+
+	Py_IncRef(
+	 pyqcow_file->parent_file_object );
+
 	Py_IncRef(
 	 Py_None );
 
@@ -1662,7 +1693,6 @@ PyObject *pyqcow_file_get_backing_filename(
 {
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
-	const char *errors       = NULL;
 	static char *function    = "pyqcow_file_get_backing_filename";
 	char *utf8_string        = NULL;
 	size_t utf8_string_size  = 0;
@@ -1750,7 +1780,7 @@ PyObject *pyqcow_file_get_backing_filename(
 	string_object = PyUnicode_DecodeUTF8(
 	                 utf8_string,
 	                 (Py_ssize_t) utf8_string_size - 1,
-	                 errors );
+	                 NULL );
 
 	if( string_object == NULL )
 	{
