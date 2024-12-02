@@ -129,6 +129,9 @@ libqcow.so.1 libqcow1t64 #MINVER#
  libbfio_system_string_copy_to_narrow_string@Base 20201213
  libbfio_system_string_size_from_narrow_string@Base 20201213
  libbfio_system_string_size_to_narrow_string@Base 20201213
+ libqcow_bit_stream_free@Base 20240308
+ libqcow_bit_stream_get_value@Base 20240308
+ libqcow_bit_stream_initialize@Base 20240308
  libqcow_check_file_signature@Base 20150105
  libqcow_check_file_signature_file_io_handle@Base 20150105
  libqcow_cluster_block_free@Base 20150105
@@ -140,19 +143,19 @@ libqcow.so.1 libqcow1t64 #MINVER#
  libqcow_cluster_table_initialize@Base 20150105
  libqcow_cluster_table_read@Base 20150105
  libqcow_decompress_data@Base 20150105
- libqcow_deflate_bit_stream_get_huffman_encoded_value@Base 20160123
- libqcow_deflate_bit_stream_get_value@Base 20160123
+ libqcow_deflate_build_dynamic_huffman_trees@Base 20240308
+ libqcow_deflate_build_fixed_huffman_trees@Base 20240308
  libqcow_deflate_calculate_adler32@Base 20201213
+ libqcow_deflate_code_sizes_sequence@Base 20240308
  libqcow_deflate_decode_huffman@Base 20160123
  libqcow_deflate_decompress@Base 20160123
  libqcow_deflate_decompress_zlib@Base 20201213
- libqcow_deflate_fixed_huffman_distances_table@Base 20201213
- libqcow_deflate_fixed_huffman_literals_table@Base 20201213
- libqcow_deflate_fixed_huffman_tables_initialized@Base 20201213
- libqcow_deflate_huffman_table_construct@Base 20160123
- libqcow_deflate_initialize_dynamic_huffman_tables@Base 20160123
- libqcow_deflate_initialize_fixed_huffman_tables@Base 20160123
+ libqcow_deflate_distance_codes_base@Base 20240308
+ libqcow_deflate_distance_codes_number_of_extra_bits@Base 20240308
+ libqcow_deflate_literal_codes_base@Base 20240308
+ libqcow_deflate_literal_codes_number_of_extra_bits@Base 20240308
  libqcow_deflate_read_block@Base 20201213
+ libqcow_deflate_read_block_header@Base 20240308
  libqcow_deflate_read_data_header@Base 20201213
  libqcow_encryption_crypt@Base 20150105
  libqcow_encryption_free@Base 20150105
@@ -195,6 +198,10 @@ libqcow.so.1 libqcow1t64 #MINVER#
  libqcow_get_access_flags_write@Base 20150105
  libqcow_get_codepage@Base 20150105
  libqcow_get_version@Base 20150105
+ libqcow_huffman_tree_build@Base 20240308
+ libqcow_huffman_tree_free@Base 20240308
+ libqcow_huffman_tree_get_symbol_from_bit_stream@Base 20240308
+ libqcow_huffman_tree_initialize@Base 20240308
  libqcow_i18n_initialize@Base 20150105
  libqcow_internal_file_get_cluster_block_offset@Base 20201213
  libqcow_internal_file_open_read@Base 20170222
