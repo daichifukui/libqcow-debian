@@ -1,3 +1,9 @@
+libqcow (20240308-2) unstable; urgency=medium
+
+  * Move from fuse to fuse3 (Closes: #1084434)
+
+ -- Hilko Bengen <bengen@debian.org>  Tue, 25 Nov 2025 23:27:35 +0100
+
 libqcow (20240308-1) unstable; urgency=medium
 
   [ Debian Janitor ]
